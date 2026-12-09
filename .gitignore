@@ -1,0 +1,12 @@
+node_modules
+dist
+.env.local
+.claude/
+.env.test.local
+dist-native
+preview/
+android/app/build
+android/.gradle
+android/local.properties
+*.keystore
+*.p12
