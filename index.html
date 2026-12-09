@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>مرآتي — حين يرى الطفل نفسه… يتعلّم</title>
+  <meta name="description" content="منصة النمذجة الذاتية بالفيديو المدعومة بالذكاء الاصطناعي لتأهيل أطفال طيف التوحد، مرتبطة بمقياس ATEC." />
+  <meta name="theme-color" content="#07061a" />
+  <meta property="og:title" content="مرآتي — النمذجة الذاتية بالفيديو لأطفال التوحد" />
+  <meta property="og:description" content="فيديوهات تعليمية يظهر فيها الطفل نفسه وهو ينجح، موجّهة بمقياس ATEC." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+  <canvas id="aurora" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="brand" href="#top" aria-label="مرآتي — الرئيسية">
+      <span class="brand-mark"><img src="./favicon.svg" alt="" width="34" height="34" /></span>
+      <span class="brand-name">مرآتي</span>
+    </a>
+    <nav class="nav-links" aria-label="أقسام الصفحة">
+      <a href="#how">كيف تعمل</a>
+      <a href="#science">العلم</a>
+      <a href="#atec">مقياس ATEC</a>
+      <a href="#engine">المحرك الذكي</a>
+      <a href="#faq">أسئلة</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn ghost sm" href="./app/">تسجيل الدخول</a>
+      <a class="btn sm magnetic" href="#join">انضم مبكراً</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────── HERO ───────── -->
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="dot"></span> النمذجة الذاتية بالفيديو · مدعومة بالذكاء الاصطناعي</p>
+        <h1 class="display split">حين يرى الطفل <em class="iri">نفسه</em> ينجح… يتعلّم.</h1>
+        <p class="lead reveal">مرآتي تحوّل نتائج مقياس <b>ATEC</b> إلى فيديوهات قصيرة يكون <b>بطلها طفلك نفسه</b> وهو يشرب، يرتدي ملابسه، يبتسم ويحيّي — فيقلّد أنجح نسخة من ذاته.</p>
+        <div class="hero-ctas reveal">
+          <a class="btn lg magnetic" href="#join">احجز مكان طفلك <span class="arr">←</span></a>
+          <a class="btn ghost lg" href="#how"><span class="play">▶</span> شاهد كيف تعمل</a>
+        </div>
+        <ul class="trust reveal" aria-label="أرقام المنصة">
+          <li><b data-count="77">0</b><span>بنداً في ATEC</span></li>
+          <li><b data-count="4">0</b><span>محاور علاجية</span></li>
+          <li><b data-count="0" data-live="skills">0</b><span>مهارة في المكتبة</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-stage" aria-hidden="true">
+        <div class="halo"></div>
+        <div class="mirror tilt">
+          <div class="mirror-frame">
+            <div class="rec"><i></i> REC · فيديو أنس</div>
+            <svg class="kid" viewBox="0 0 320 360">
+              <defs>
+                <radialGradient id="room" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2b2266"/><stop offset="1" stop-color="#120f33"/></radialGradient>
+                <linearGradient id="shirt" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8b7cff"/><stop offset="1" stop-color="#4fd1c5"/></linearGradient>
+                <linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9be7ff"/><stop offset="1" stop-color="#4fa8ff"/></linearGradient>
+              </defs>
+              <rect width="320" height="360" fill="url(#room)"/>
+              <circle cx="250" cy="70" r="28" fill="#ffd27a" opacity=".9"/>
+              <rect x="0" y="292" width="320" height="68" fill="#1b1648"/>
+              <g class="kid-body">
+                <path d="M100 300 Q100 214 160 210 Q220 214 220 300 Z" fill="url(#shirt)"/>
+                <circle cx="160" cy="160" r="56" fill="#f3c4a1"/>
+                <path d="M104 152 Q108 98 160 98 Q214 98 216 152 Q198 128 160 126 Q124 126 104 152Z" fill="#3a2a22"/>
+                <g class="eyes"><ellipse cx="140" cy="164" rx="5" ry="6" fill="#2a1d18"/><ellipse cx="180" cy="164" rx="5" ry="6" fill="#2a1d18"/></g>
+                <circle cx="128" cy="182" r="8" fill="#ff9fa8" opacity=".45"/><circle cx="192" cy="182" r="8" fill="#ff9fa8" opacity=".45"/>
+                <path class="smile" d="M146 188 Q160 200 174 188" stroke="#2a1d18" stroke-width="4" fill="none" stroke-linecap="round"/>
+                <g class="arm">
+                  <path d="M206 236 Q236 262 224 296" stroke="#f3c4a1" stroke-width="18" fill="none" stroke-linecap="round"/>
+                  <g class="cup"><rect x="210" y="286" width="30" height="36" rx="6" fill="#ffffff" opacity=".9"/><rect x="213" y="296" width="24" height="23" rx="4" fill="url(#water)"/></g>
+                </g>
+              </g>
+              <g class="stars"><text x="60" y="90" font-size="26">✨</text><text x="240" y="150" font-size="22">⭐</text><text x="70" y="250" font-size="22">💫</text></g>
+            </svg>
+            <div class="caption"><span class="word">ماء</span></div>
+            <div class="bar"><i></i></div>
+          </div>
+          <div class="reflection"></div>
+        </div>
+        <div class="chip c1 float"><span class="ic">📉</span><div><b>ATEC −18 نقطة</b><small>بعد 3 أشهر · مثال</small></div></div>
+        <div class="chip c2 float"><span class="ic">🎬</span><div><b>فيديو جاهز</b><small>«أطلب الماء»</small></div></div>
+        <div class="chip c3 float"><span class="ic">🧠</span><div><b>محور التواصل</b><small>أولوية علاجية</small></div></div>
+      </div>
+    </section>
+
+    <!-- ───────── MARQUEE (skills live from Supabase) ───────── -->
+    <section class="marquee" aria-label="مهارات المكتبة">
+      <div class="track" id="marquee">
+        <span>💧 أطلب الماء</span><span>👕 أرتدي ملابسي</span><span>👋 ألوّح للوداع</span><span>🥕 أجرّب طعاماً جديداً</span><span>🖍️ أمسك القلم</span><span>🧼 أغسل يديّ</span>
+      </div>
+    </section>
+
+    <!-- ───────── PROBLEM / PROMISE ───────── -->
+    <section class="statement">
+      <p class="big-line split-scroll">الأطفال على طيف التوحد يتعلّمون <span class="hl">بالعين</span> أكثر من الأذن. ويقلّدون <span class="hl">من يشبههم</span> أكثر من الغرباء. فماذا لو كان النموذج <span class="iri">هو الطفل نفسه</span>؟</p>
+    </section>
+
+    <!-- ───────── HOW (pinned story) ───────── -->
+    <section class="how" id="how">
+      <div class="how-head">
+        <p class="eyebrow"><span class="dot"></span> مثلث الرعاية الذكي</p>
+        <h2 class="h2">ثلاث خطوات. حلقة واحدة <span class="iri">لا تتوقف</span>.</h2>
+      </div>
+      <div class="how-pin">
+        <ol class="how-steps">
+          <li class="step active" data-step="0">
+            <span class="num">01</span>
+            <h3>التقييم الأولي الرقمي</h3>
+            <p>وليّ الأمر والأخصائي يجيبان على استمارة <b>ATEC</b> داخل المنصة. المحاور الثلاثة الأولى بالتدرج الثلاثي، والرابع بالتدرج الرباعي — فتظهر الدرجة الكلية ونقاط القصور بدقة.</p>
+            <small>وليّ الأمر + المعالج</small>
+          </li>
+          <li class="step" data-step="1">
+            <span class="num">02</span>
+            <h3>توليد المحتوى المخصّص</h3>
+            <p>المعالج يحدد المهارات ذات الأولوية، وليّ الأمر يرفع صوراً واضحة للطفل، ومحرّك الذكاء الاصطناعي يولّد مقاطع قصيرة يؤدي فيها الطفل المهارة <b>بإتقان</b>.</p>
+            <small>المعالج + الذكاء الاصطناعي</small>
+          </li>
+          <li class="step" data-step="2">
+            <span class="num">03</span>
+            <h3>التطبيق المنزلي وإعادة القياس</h3>
+            <p>الطفل يشاهد مقاطعه يومياً، وليّ الأمر يسجّل الاستجابة، والمعالج يحدّث الخطة ويعيد تطبيق <b>ATEC</b> دورياً لقياس نسبة التحسّن الكمي.</p>
+            <small>الطفل + وليّ الأمر</small>
+          </li>
+        </ol>
+        <div class="how-device" aria-hidden="true">
+          <div class="device">
+            <div class="screen s0 on">
+              <div class="scr-title">استمارة ATEC · أنس</div>
+              <div class="q"><span>يتبع بعض الأوامر</span><div class="opts"><i></i><i class="sel"></i><i></i></div></div>
+              <div class="q"><span>يشرح ما يريده</span><div class="opts"><i class="sel"></i><i></i><i></i></div></div>
+              <div class="q"><span>يلوّح للوداع</span><div class="opts"><i></i><i></i><i class="sel"></i></div></div>
+              <div class="q"><span>يرتدي ملابسه بنفسه</span><div class="opts"><i></i><i class="sel"></i><i></i></div></div>
+              <div class="meter"><span>الدرجة الكلية</span><b>64</b><div class="m"><i style="--w:36%"></i></div></div>
+            </div>
+            <div class="screen s1">
+              <div class="scr-title">استوديو التوليد</div>
+              <div class="photos"><i></i><i></i><i></i></div>
+              <div class="gen"><div class="spin"></div><span>يولّد المشهد 2 من 4…</span></div>
+              <ul class="scenes"><li class="done">تمهيد: أنس في المطبخ</li><li class="cur">نموذج: يقول «ماء» بوضوح</li><li>إتقان: يشرب حتى النهاية</li><li>تعزيز: «أحسنت يا أنس!»</li></ul>
+            </div>
+            <div class="screen s2">
+              <div class="scr-title">التقدّم · 9 أشهر</div>
+              <svg class="trend" viewBox="0 0 260 140"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4fd1c5" stop-opacity=".5"/><stop offset="1" stop-color="#4fd1c5" stop-opacity="0"/></linearGradient></defs><path d="M10 20 L90 45 L170 80 L250 104 L250 140 L10 140Z" fill="url(#tg)"/><path class="tl" d="M10 20 L90 45 L170 80 L250 104" stroke="#4fd1c5" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#fff"><circle cx="10" cy="20" r="5"/><circle cx="90" cy="45" r="5"/><circle cx="170" cy="80" r="5"/><circle cx="250" cy="104" r="5"/></g></svg>
+              <div class="pills"><span>🎬 3 فيديوهات يومياً</span><span>📉 −27 نقطة</span></div>
+              <small class="muted">مثال توضيحي</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── SCIENCE ───────── -->
+    <section class="science" id="science">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="dot"></span> التأصيل النفسي والتربوي</p>
+        <h2 class="h2">ثلاث ركائز علمية <span class="iri">راسخة</span>.</h2>
+      </div>
+      <div class="cards">
+        <article class="card tilt reveal">
+          <div class="card-ic">🪞</div>
+          <h3>التعلم الاجتماعي والنمذجة الذاتية</h3>
+          <p class="cite">Bandura &amp; Dowrick</p>
+          <p>الأطفال يكتسبون السلوك بفعالية أعلى حين يشبههم النموذج — وتبلغ الفعالية ذروتها حين يكون النموذج هو <b>الطفل ذاته</b>: حِمل معرفي أقل، وكفاءة ذاتية أعلى.</p>
+        </article>
+        <article class="card tilt reveal">
+          <div class="card-ic">👁️</div>
+          <h3>نقاط القوة البصرية</h3>
+          <p class="cite">Visual Processing</p>
+          <p>أطفال الطيف يعالجون المعلومة البصرية بكفاءة تفوق المعلومة اللفظية المجرّدة. المهارة المصوّرة تجذب الانتباه وتثبّت التسلسل الحركي في الذاكرة الإجرائية.</p>
+        </article>
+        <article class="card tilt reveal">
+          <div class="card-ic">✨</div>
+          <h3>نظام الخلايا العصبية المرآتية</h3>
+          <p class="cite">Mirror Neuron System</p>
+          <p>رغم تحديات استجابة الخلايا المرآتية عند مراقبة الآخرين، فإن رؤية الذات <b>Self-Recognition</b> تحفّز مسارات أكثر استجابة، فتسهل المحاكاة والتكرار في الواقع.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────── ATEC ───────── -->
+    <section class="atec" id="atec">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="dot"></span> الربط التطبيقي بمقياس ATEC</p>
+        <h2 class="h2">من ورقة تشخيص ساكنة إلى <span class="iri">محرّك توجيه ذكي</span>.</h2>
+      </div>
+      <div class="atec-grid">
+        <div class="axis-tabs" role="tablist" aria-label="محاور ATEC" id="axisTabs"></div>
+        <div class="axis-panel glass" id="axisPanel" role="tabpanel"></div>
+        <div class="radar-wrap glass">
+          <svg id="radar" viewBox="-160 -160 320 320" role="img" aria-label="مخطط المحاور الأربعة قبل وبعد"></svg>
+          <div class="legend"><span><i class="before"></i>قبل</span><span><i class="after"></i>بعد 6 أشهر</span><small>مثال توضيحي</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── ENGINE (interactive) ───────── -->
+    <section class="engine" id="engine">
+      <div class="sec-head">
+        <p class="eyebrow"><span class="dot"></span> جرّبها الآن</p>
+        <h2 class="h2">حرّك الدرجات… وشاهد المحرّك <span class="iri">يختار الفيديو</span>.</h2>
+        <p class="sub">هذا هو جوهر الابتكار: كل محور مرتفع في ATEC يقترح تلقائياً مهارات من المكتبة الحية.</p>
+      </div>
+      <div class="engine-grid glass">
+        <div class="sliders" id="sliders"></div>
+        <div class="recs">
+          <div class="recs-head"><span>المهارات المقترحة</span><b id="engineTotal">—</b></div>
+          <ul id="recs" aria-live="polite"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── VALUE ───────── -->
+    <section class="value">
+      <div class="value-grid">
+        <div class="v reveal"><b class="vn">01</b><h3>تخصيص علاجي فائق</h3><p>من فيديوهات تعليمية عامة إلى محتوى مفصّل على ملامح الطفل وهويته — فيتضاعف الانتباه والاستجابة.</p></div>
+        <div class="v reveal"><b class="vn">02</b><h3>قياس علمي مبني على الأدلة</h3><p>أداة تقييم معتمدة عالمياً تصبح لوحة تحكم رقمية تربط التشخيص الكمي بالتدخل البصري المباشر.</p></div>
+        <div class="v reveal"><b class="vn">03</b><h3>علاج مستمر خارج العيادة</h3><p>وليّ الأمر يمارس دور المعالج المساعد في البيت بأدوات جاهزة وسهلة — فتتسارع الاستقلالية.</p></div>
+      </div>
+    </section>
+
+    <!-- ───────── JOIN ───────── -->
+    <section class="join" id="join">
+      <div class="join-card glass">
+        <div class="join-copy">
+          <p class="eyebrow"><span class="dot"></span> الوصول المبكر</p>
+          <h2 class="h2">كن من أوائل العائلات<br/>و<span class="iri">المختصين</span>.</h2>
+          <p>نفتح المنصة تدريجياً للأولياء، المعالجين والمراكز. اترك معلوماتك وسيتواصل معك فريقنا.</p>
+          <ul class="perks"><li>تقييم ATEC رقمي مجاني</li><li>أول فيديو مخصّص لطفلك</li><li>متابعة مع أخصائي</li></ul>
+        </div>
+        <form class="join-form" id="joinForm" novalidate>
+          <fieldset class="kinds">
+            <legend>أنا…</legend>
+            <label><input type="radio" name="kind" value="parent" checked /><span>👨‍👩‍👧 وليّ أمر</span></label>
+            <label><input type="radio" name="kind" value="therapist" /><span>🩺 معالج</span></label>
+            <label><input type="radio" name="kind" value="center" /><span>🏫 مركز</span></label>
+          </fieldset>
+          <label class="field"><span>الاسم الكامل</span><input name="full_name" required minlength="2" maxlength="120" autocomplete="name" /></label>
+          <div class="row2">
+            <label class="field"><span>البريد الإلكتروني</span><input name="email" type="email" dir="ltr" maxlength="200" autocomplete="email" /></label>
+            <label class="field"><span>الهاتف</span><input name="phone" type="tel" dir="ltr" maxlength="40" autocomplete="tel" /></label>
+          </div>
+          <label class="field"><span>الولاية / المدينة</span><input name="wilaya" maxlength="80" /></label>
+          <label class="field"><span>رسالة (اختياري)</span><textarea name="message" rows="3" maxlength="1000" placeholder="عمر الطفل، المهارات التي تهمّك…"></textarea></label>
+          <p class="form-error" id="formError" role="alert"></p>
+          <button class="btn lg block magnetic" type="submit" id="joinBtn"><span class="lbl">أرسل طلب الانضمام</span></button>
+          <div class="success" id="success" hidden>
+            <div class="burst">🎉</div>
+            <h3>وصلنا طلبك!</h3>
+            <p>شكراً لثقتك. سنتواصل معك قريباً.</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ───────── FAQ ───────── -->
+    <section class="faq" id="faq">
+      <div class="sec-head"><h2 class="h2">أسئلة شائعة</h2></div>
+      <div class="faq-list">
+        <details><summary>ما هي النمذجة الذاتية بالفيديو (VSM)؟</summary><p>أسلوب تدخّل يشاهد فيه الطفل مقاطع قصيرة يظهر فيها هو نفسه وهو يؤدي السلوك المطلوب بنجاح، فيقلّد هذا النموذج الناجح في حياته اليومية.</p></details>
+        <details><summary>لماذا مقياس ATEC تحديداً؟</summary><p>لأنه أداة معروفة عالمياً لتتبّع أثر التدخل، بـ 77 بنداً موزّعة على أربعة محاور، وهو مصمم لإعادة التطبيق الدوري — ما يسمح بقياس التحسّن رقمياً.</p></details>
+        <details><summary>هل تحلّ المنصة محل المعالج؟</summary><p>لا. مرآتي أداة في يد المعالج ووليّ الأمر. القرار العلاجي يبقى للمختص، والمنصة ليست بديلاً عن التشخيص الطبي.</p></details>
+        <details><summary>ماذا عن خصوصية صور طفلي؟</summary><p>الصور والفيديوهات محفوظة في مخزن خاص لا يصل إليه إلا الفريق العلاجي المخوّل، ولا تُنشر أبداً.</p></details>
+        <details><summary>ما الأعمار المناسبة؟</summary><p>صُمّم المحتوى أساساً لأطفال ما بين 3 و12 سنة، ويحدد المعالج ملاءمة كل مهارة لعمر الطفل ومستواه.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="f-brand"><img src="./favicon.svg" alt="" width="28" height="28" /><b>مرآتي</b><span>النمذجة الذاتية بالفيديو لأطفال طيف التوحد</span></div>
+    <p class="disclaimer">مرآتي أداة تأهيلية مساعدة وليست بديلاً عن التشخيص أو المتابعة الطبية. ATEC من تطوير Bernard Rimland و Stephen Edelson (Autism Research Institute). الأرقام في الرسوم التوضيحية أمثلة.</p>
+    <p class="copy">© <span id="year"></span> مرآتي · <a href="./app/">دخول الأولياء والفريق</a></p>
+  </footer>
+
+  <div class="sticky-cta" id="stickyCta"><span>جاهز تبدأ مع طفلك؟</span><a class="btn sm" href="#join">انضم مبكراً</a></div>
+
+  <script type="module" src="./src/landing/main.js"></script>
+</body>
+</html>

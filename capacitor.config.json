@@ -1,0 +1,9 @@
+{
+  "appId": "app.mirati.vsm",
+  "appName": "مرآتي",
+  "webDir": "dist-native",
+  "android": {
+    "backgroundColor": "#0e0b2a",
+    "allowMixedContent": false
+  }
+}
