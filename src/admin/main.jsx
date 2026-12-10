@@ -66,7 +66,7 @@ function Shell({ children }) {
     <NavCounts.Provider value={{ ...counts, refresh }}>
       <div className={'shell' + (open ? ' nav-open' : '')}>
         <aside className="side">
-          <a className="side-brand" href={SITE}><img src="../favicon.svg" alt="" width="36" height="36" /><span><b>مرآتي</b><small>لوحة التحكم</small></span></a>
+          <a className="side-brand" href={SITE}><img src="../logo.png" alt="" width="36" height="36" /><span><b>مرآتي</b><small>لوحة التحكم</small></span></a>
           <nav aria-label="القائمة الرئيسية">
             {NAV.filter(n => !n.admin || isAdmin).map(n => (
               <NavLink key={n.to} to={n.to} end={n.end} className="side-link">
@@ -102,7 +102,7 @@ function Shell({ children }) {
 
 function Gate() {
   const { session, profile, profileLoading, signOut } = useAuth()
-  if (session === undefined || (session && profileLoading)) return <div className="boot"><div className="boot-logo"><img src="../favicon.svg" alt="" width="64" height="64" /></div></div>
+  if (session === undefined || (session && profileLoading)) return <div className="boot"><div className="boot-logo"><img src="../logo.png" alt="" width="64" height="64" /></div></div>
   if (!session) return <Login />
   if (profile?.role === 'parent') return <ParentApp />
   if (!profile || !['admin', 'therapist'].includes(profile.role)) {
