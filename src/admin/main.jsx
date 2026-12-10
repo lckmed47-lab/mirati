@@ -13,6 +13,7 @@ import Videos from './pages/Videos.jsx'
 import Skills from './pages/Skills.jsx'
 import Leads from './pages/Leads.jsx'
 import Users from './pages/Users.jsx'
+import Requests from './pages/Requests.jsx'
 import ParentApp from './parent/ParentApp.jsx'
 import { SITE, setupPlatform } from './native.js'
 import './admin.css'
@@ -48,6 +49,7 @@ const NAV = [
   { to: '/children', icon: 'kids', label: 'الأطفال' },
   { to: '/videos', icon: 'film', label: 'استوديو الفيديو' },
   { to: '/skills', icon: 'book', label: 'مكتبة المهارات' },
+  { to: '/requests', icon: 'chat', label: 'رسائل الأولياء', badge: 'requests' },
   { to: '/leads', icon: 'inbox', label: 'طلبات الانضمام', badge: 'leads' },
   { to: '/users', icon: 'users', label: 'الفريق', admin: true },
 ]
@@ -56,10 +58,12 @@ const NAV = [
 function Shell({ children }) {
   const { profile, isAdmin, signOut, session } = useAuth()
   const [open, setOpen] = useState(false)
-  const [counts, setCounts] = useState({ leads: 0 })
+  const [counts, setCounts] = useState({ leads: 0, requests: 0 })
   const loc = useLocation()
-  const refresh = () => supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new')
-    .then(({ count }) => setCounts({ leads: count || 0 }))
+  const refresh = () => Promise.all([
+    supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+    supabase.from('parent_requests').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+  ]).then(([l, r]) => setCounts({ leads: l.count || 0, requests: r.count || 0 }))
   useEffect(() => { refresh() }, [])
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
   return (
@@ -126,6 +130,7 @@ function Gate() {
         <Route path="/children/:id/assess" element={<AssessmentForm />} />
         <Route path="/videos" element={<Videos />} />
         <Route path="/skills" element={<Skills />} />
+        <Route path="/requests" element={<Requests />} />
         <Route path="/leads" element={<Leads />} />
         <Route path="/users" element={profile.role === 'admin' ? <Users /> : <Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />

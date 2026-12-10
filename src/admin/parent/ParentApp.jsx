@@ -6,6 +6,7 @@ import { Icon, Avatar, Skel, useToast, fmtDate } from '../ui.jsx'
 import { Trend } from '../charts.jsx'
 import { Player } from '../pages/Videos.jsx'
 import IosInstall from '../IosInstall.jsx'
+import Messages from './Messages.jsx'
 import './parent.css'
 
 const RESP = [
@@ -53,6 +54,7 @@ export default function ParentApp() {
         <Route path="/" element={<Home {...ctx} />} />
         <Route path="/progress" element={<Progress {...ctx} />} />
         <Route path="/journal" element={<Journal {...ctx} />} />
+        <Route path="/messages" element={<Messages kid={kid} Header={Header} headerProps={ctx} />} />
         <Route path="/watch/:id" element={<WatchRoute {...ctx} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -60,6 +62,7 @@ export default function ParentApp() {
         <NavLink to="/" end><span>🏠</span>الرئيسية</NavLink>
         <NavLink to="/progress"><span>📈</span>التقدّم</NavLink>
         <NavLink to="/journal"><span>📒</span>السجل</NavLink>
+        <NavLink to="/messages"><span>💬</span>راسلنا</NavLink>
       </nav>
       <IosInstall />
     </div>

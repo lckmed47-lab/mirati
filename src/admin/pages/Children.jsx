@@ -73,7 +73,8 @@ export function ChildForm({ child, onClose, onSaved }) {
     parent_id: child?.parent_id || '',
   }))
   const [parents, setParents] = useState([])
-  useEffect(() => { supabase.from('profiles').select('id, full_name').eq('role', 'parent').order('full_name').then(({ data }) => setParents(data || [])) }, [])
+  // parents, plus accounts still waiting for approval (choosing one makes it a parent account)
+  useEffect(() => { supabase.from('profiles').select('id, full_name, role').in('role', ['parent', 'pending']).order('full_name').then(({ data }) => setParents(data || [])) }, [])
   const [err, setErr] = useState({})
   const [busy, setBusy] = useState(false)
   const set = k => e => setF({ ...f, [k]: e.target.value })
@@ -95,6 +96,11 @@ export function ChildForm({ child, onClose, onSaved }) {
     const row = { ...f, full_name: f.full_name.trim(), birth_date: f.birth_date || null, parent_id: f.parent_id || null }
     const q = child ? supabase.from('children').update(row).eq('id', child.id).select('id').single()
       : supabase.from('children').insert(row).select('id').single()
+    const chosen = parents.find(p => p.id === f.parent_id)
+    if (chosen?.role === 'pending') {
+      const { error: e2 } = await supabase.from('profiles').update({ role: 'parent' }).eq('id', chosen.id)
+      if (e2) { setBusy(false); return toast('لا يمكن تفعيل الحساب: فقط المدير يستطيع ذلك من صفحة الفريق', 'err') }
+    }
     const { data, error } = await q
     setBusy(false)
     if (error) return toast(error.message, 'err')
@@ -115,8 +121,8 @@ export function ChildForm({ child, onClose, onSaved }) {
           <Field label="اسم وليّ الأمر"><input value={f.parent_name} onChange={set('parent_name')} maxLength={120} /></Field>
           <Field label="هاتف وليّ الأمر"><input type="tel" dir="ltr" value={f.parent_phone} onChange={set('parent_phone')} maxLength={40} /></Field>
         </div>
-        <Field label="حساب وليّ الأمر في التطبيق" hint={parents.length ? 'يرى وليّ الأمر الفيديوهات الجاهزة فقط ويسجّل المشاهدة المنزلية' : 'لا يوجد حساب وليّ أمر بعد: يسجّل وليّ الأمر من التطبيق، ثم تمنحه دور «وليّ أمر» من صفحة الفريق'}>
-          <select value={f.parent_id} onChange={set('parent_id')}><option value="">— غير مربوط —</option>{parents.map(p => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select>
+        <Field label="حساب وليّ الأمر في التطبيق" hint={parents.length ? 'يرى وليّ الأمر الفيديوهات الجاهزة فقط ويسجّل المشاهدة المنزلية' : 'لا يوجد حساب بعد: يسجّل وليّ الأمر من التطبيق بتبويب «حساب جديد»، ثم يظهر اسمه هنا'}>
+          <select value={f.parent_id} onChange={set('parent_id')}><option value="">— غير مربوط —</option>{parents.map(p => <option key={p.id} value={p.id}>{p.full_name}{p.role === 'pending' ? ' (بانتظار الموافقة — سيصبح وليّ أمر)' : ''}</option>)}</select>
         </Field>
         <Field label="ملاحظات" hint="الاهتمامات، المعززات المفضّلة، ما يزعجه…"><textarea rows={3} value={f.notes} onChange={set('notes')} maxLength={2000} /></Field>
         <div className="fld"><span>لون الملف</span>

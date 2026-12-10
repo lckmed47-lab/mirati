@@ -83,3 +83,12 @@
 
 @keyframes bob { 50% { transform: translateY(-5px); } }
 @media (display-mode: standalone) { .pa-head { padding-top: calc(24px + env(safe-area-inset-top)); } }
+
+/* messages to the team */
+.msg-form { display: grid; gap: 14px; }
+.msg-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.msg-kind button { display: grid; justify-items: center; gap: 4px; min-height: 84px; padding: 10px 6px; border-radius: 20px; border: 2px solid var(--line); background: rgba(255, 255, 255, .5); cursor: pointer; font-weight: 700; font-size: .88rem; transition: all .25s var(--ease); }
+.msg-kind button span { font-size: 1.8rem; }
+.msg-kind button[aria-checked='true'] { border-color: var(--k); background: color-mix(in srgb, var(--k) 14%, rgba(255, 255, 255, .7)); }
+.msg-reply { background: #e7f8f1 !important; color: #0f6e48; }
+.pa-tabs a { min-width: 72px; padding: 6px 6px; }
