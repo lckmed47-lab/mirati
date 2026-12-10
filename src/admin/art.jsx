@@ -89,3 +89,38 @@ export function SkillArt({ skill, size = 48 }) {
     </span>
   )
 }
+
+/* ───────── adult face (team, parents, leads) ─────────
+   No gender is stored for adults, so the styles stay neutral: hair shape, glasses and colours vary by name. */
+export function AdultFace({ name, color = '#8b7cff', size = 40, ring = false }) {
+  const seed = hash(name)
+  const skin = SKIN[(seed >> 2) % SKIN.length], hair = HAIR[(seed >> 5) % HAIR.length]
+  const style = (seed >> 8) % 4, glasses = (seed >> 11) % 3 === 0
+  const uid = 'a' + seed.toString(36) + size
+  return (
+    <span className={'kidface adultface' + (ring ? ' kf-ring' : '')} style={{ width: size, height: size, '--c': color }} aria-hidden="true">
+      <svg viewBox="0 0 100 100" width={size} height={size}>
+        <defs>
+          <linearGradient id={uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset="1" stopColor={color} stopOpacity=".35" /></linearGradient>
+          <clipPath id={uid + 'c'}><circle cx="50" cy="50" r="50" /></clipPath>
+        </defs>
+        <g clipPath={`url(#${uid}c)`}>
+          <rect width="100" height="100" fill={`url(#${uid})`} />
+          <path d="M12 106c2-20 18-30 38-30s36 10 38 30z" fill={color} />
+          <path d="M38 77l12 10 12-10" fill="#fff" fillOpacity=".85" />
+          <rect x="43" y="60" width="14" height="18" rx="6" fill={skin} />
+          <circle cx="29" cy="45" r="5" fill={skin} /><circle cx="71" cy="45" r="5" fill={skin} />
+          <ellipse cx="50" cy="42" rx="21" ry="24" fill={skin} />
+          {style === 0 && <path d="M29 38c0-14 9-21 21-21s21 7 21 21c-4-5-10-8-16-8l1-4c-7 3-15 5-23 6z" fill={hair} />}
+          {style === 1 && <path d="M28 42c-1-16 9-25 22-25s23 9 22 25c-3-9-12-13-22-13-6 0-12 2-16 6l-2 7z" fill={hair} />}
+          {style === 2 && <g fill={hair}><circle cx="35" cy="27" r="7" /><circle cx="45" cy="22" r="7" /><circle cx="56" cy="22" r="7" /><circle cx="66" cy="27" r="7" /><circle cx="30" cy="35" r="5" /><circle cx="71" cy="35" r="5" /></g>}
+          {style === 3 && <path d="M29 40c0-15 9-23 21-23s21 8 21 23v2c-5-6-12-9-21-9s-16 3-21 9z" fill={hair} />}
+          <ellipse cx="42" cy="44" rx="2.6" ry="3" fill="#2a2238" /><ellipse cx="58" cy="44" rx="2.6" ry="3" fill="#2a2238" />
+          <path d="M37 38h8M55 38h8" stroke={hair} strokeWidth="2" strokeLinecap="round" />
+          {glasses && <g fill="none" stroke="#2a2238" strokeWidth="1.8"><circle cx="42" cy="44" r="6" /><circle cx="58" cy="44" r="6" /><path d="M48 44h4" /></g>}
+          <path d="M44 54c3 3 9 3 12 0" fill="none" stroke="#7a3d3d" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      </svg>
+    </span>
+  )
+}

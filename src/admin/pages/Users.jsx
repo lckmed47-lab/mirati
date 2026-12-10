@@ -31,7 +31,8 @@ export default function Users() {
             <div key={u.id} className="user-row">
               <Avatar name={u.full_name} color="#ff8a65" size={40} /><span><b>{u.full_name}</b><small>سُجّل {fmtDate(u.created_at)}</small></span>
               <span className="grow" />
-              <button className="btn sm" onClick={() => setRole(u, 'therapist')}>قبول كمعالج</button>
+              <button className="btn sm" onClick={() => setRole(u, 'parent')}>قبول كوليّ أمر</button>
+              <button className="btn sm ghost" onClick={() => setRole(u, 'therapist')}>قبول كمعالج</button>
               <button className="btn sm ghost" onClick={() => setRole(u, 'admin')}>قبول كمدير</button>
             </div>
           ))}

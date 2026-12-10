@@ -1,3 +1,4 @@
+import { AdultFace } from './art.jsx'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 
 /* ───────── icons (inline, 24px stroke) ───────── */
@@ -78,9 +79,9 @@ export function Modal({ title, onClose, children, wide, footer }) {
   )
 }
 
+// adults (team, parents, leads) get a drawn face too; children use KidFace from art.jsx
 export function Avatar({ name, color = '#8b7cff', size = 40 }) {
-  const init = (name || '؟').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join(' ')
-  return <span className="avatar" style={{ '--c': color, width: size, height: size, fontSize: size * .36 }}>{init}</span>
+  return <AdultFace name={name} color={color} size={size} />
 }
 
 export function Badge({ color = '#8b93a7', children }) {
