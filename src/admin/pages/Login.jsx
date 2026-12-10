@@ -1,6 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
 import { SITE, isNative } from '../native.js'
+
+// Accounts that signed in on this device (e-mail and first name only — never the password:
+// the password is offered by the phone's own keychain / password manager).
+const KNOWN = 'mirati-accounts'
+const known = () => { try { return JSON.parse(localStorage.getItem(KNOWN)) || [] } catch { return [] } }
+export function rememberAccount(email, name) {
+  const list = known().filter(a => a.email !== email)
+  localStorage.setItem(KNOWN, JSON.stringify([{ email, name: name || email.split('@')[0] }, ...list].slice(0, 4)))
+}
 
 export default function Login() {
   const [mode, setMode] = useState('in')
@@ -12,6 +21,10 @@ export default function Login() {
   const [info, setInfo] = useState('')
   useEffect(() => { sessionStorage.removeItem('mirati-auth-error') }, [])
   const [busy, setBusy] = useState(false)
+  const [accounts, setAccounts] = useState(known)
+  const pwRef = useRef()
+  function pick(a) { setMode('in'); setF(x => ({ ...x, email: a.email, password: '' })); setTimeout(() => pwRef.current?.focus(), 50) }
+  function forget(a) { const l = known().filter(x => x.email !== a.email); localStorage.setItem(KNOWN, JSON.stringify(l)); setAccounts(l) }
   const set = k => e => setF({ ...f, [k]: e.target.value })
 
   async function submit(e) {
@@ -22,8 +35,9 @@ export default function Login() {
     setBusy(true)
     try {
       if (mode === 'in') {
-        const { error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password })
+        const { data, error } = await supabase.auth.signInWithPassword({ email: f.email, password: f.password })
         if (error) throw error
+        rememberAccount(f.email.trim().toLowerCase(), data.user?.user_metadata?.full_name)
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
@@ -55,7 +69,7 @@ export default function Login() {
           <p>لوحة تحكم الفريق العلاجي: الأطفال، تقييمات ATEC، واستوديو فيديوهات النمذجة الذاتية.</p>
         </div>
       </div>
-      <form className="login-form" onSubmit={submit} noValidate>
+      <form className="login-form" onSubmit={submit} noValidate method="post" action="#">
         <a href={SITE} className="back-link">← العودة للموقع</a>
         <h1>{mode === 'in' ? 'مرحباً بعودتك' : 'إنشاء حساب للفريق'}</h1>
         <p className="muted">{mode === 'in' ? 'سجّل الدخول لمتابعة أطفالك.' : 'للأولياء والمعالجين. بعد التسجيل، يفعّل الفريق حسابك ويربطه بملف طفلك.'}</p>
@@ -63,12 +77,22 @@ export default function Login() {
           <button type="button" role="tab" aria-selected={mode === 'in'} onClick={() => setMode('in')}>دخول</button>
           <button type="button" role="tab" aria-selected={mode === 'up'} onClick={() => setMode('up')}>حساب جديد</button>
         </div>
-        {mode === 'up' && <label className="fld"><span>الاسم الكامل</span><input value={f.name} onChange={set('name')} autoComplete="name" maxLength={120} /></label>}
-        <label className="fld"><span>البريد الإلكتروني</span><input type="email" dir="ltr" value={f.email} onChange={set('email')} autoComplete="email" /></label>
-        <label className="fld"><span>كلمة المرور</span><input type="password" dir="ltr" value={f.password} onChange={set('password')} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>
+        {mode === 'in' && accounts.length > 0 && (
+          <div className="known" aria-label="حسابات سابقة على هذا الجهاز">
+            {accounts.map(a => (
+              <div key={a.email} className={'known-acc' + (f.email === a.email ? ' on' : '')}>
+                <button type="button" onClick={() => pick(a)}><span className="known-av">{a.name.trim()[0]}</span><span><b>{a.name}</b><small dir="ltr">{a.email}</small></span></button>
+                <button type="button" className="known-x" onClick={() => forget(a)} aria-label={`إزالة ${a.name} من هذا الجهاز`}>×</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {mode === 'up' && <label className="fld"><span>الاسم الكامل</span><input name="name" value={f.name} onChange={set('name')} autoComplete="name" maxLength={120} /></label>}
+        <label className="fld"><span>البريد الإلكتروني</span><input id="email" name="email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} dir="ltr" value={f.email} onChange={set('email')} autoComplete="username" /></label>
+        <label className="fld"><span>كلمة المرور</span><input ref={pwRef} id="password" name="password" type="password" dir="ltr" value={f.password} onChange={set('password')} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>
         {err && <p className="form-err" role="alert">{err}</p>}
         {info && <p className="form-info" role="status">{info}</p>}
-        <button className="btn lg block" disabled={busy}>{busy ? <span className="spinner" /> : mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button>
+        <button type="submit" className="btn lg block" disabled={busy}>{busy ? <span className="spinner" /> : mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button>
       </form>
     </div>
   )
