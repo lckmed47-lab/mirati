@@ -17,7 +17,7 @@ export default function Videos() {
   const [showRejected, setShowRejected] = useState(false)
 
   const load = () => supabase.from('video_jobs')
-    .select('*, child:children(id, full_name, color), skill:skills(id, title, emoji, axis, duration_sec, description)')
+      .select('*, child:children(id, full_name, color, parent_id), skill:skills(id, title, emoji, axis, duration_sec, description)')
     .order('priority').order('updated_at', { ascending: false })
     .then(({ data, error }) => error ? toast(error.message, 'err') : setJobs(data))
   useEffect(() => { load() }, [])
@@ -26,7 +26,8 @@ export default function Videos() {
     if (job.status === status) return
     setJobs(js => js.map(j => j.id === job.id ? { ...j, status } : j))
     const { error } = await supabase.from('video_jobs').update({ status }).eq('id', job.id)
-    if (error) { toast(error.message, 'err'); load() } else toast(`«${job.skill?.title}» → ${STATUS[status].label}`)
+    if (error) { toast(error.message, 'err'); load() } else if (status === 'ready') toast(job.child?.parent_id ? `«${job.skill?.title}» أُرسل لوليّ الأمر ✓` : `«${job.skill?.title}» جاهز، لكن الطفل غير مربوط بحساب وليّ أمر`, job.child?.parent_id ? 'ok' : 'err')
+    else toast(`«${job.skill?.title}» → ${STATUS[status].label}`)
   }
 
   const openId = params.get('open')
@@ -96,12 +97,15 @@ function Studio({ job, onClose, onChange, move }) {
     return () => { live = false }
   }, [job.video_path])
 
-  async function save(extra = {}) {
+  async function save(extra = {}, { close = true } = {}) {
     setBusy(true)
     const { error } = await supabase.from('video_jobs').update({ scenes, script, notes: notes || null, priority, ...extra }).eq('id', job.id)
     setBusy(false)
     if (error) return toast(error.message, 'err')
-    toast('تم الحفظ'); onChange()
+    if (extra.status === 'ready') toast(job.child?.parent_id ? 'أُرسل الفيديو لوليّ الأمر ✓ سيظهر في تطبيقه' : 'الفيديو جاهز، لكن هذا الطفل غير مربوط بحساب وليّ أمر بعد (ملف الطفل ← تعديل)', job.child?.parent_id ? 'ok' : 'err')
+    else toast(extra.status ? `نُقل إلى «${STATUS[extra.status].label}»` : 'تم الحفظ')
+    onChange()
+    if (close) onClose()
   }
   async function uploadVideo(e) {
     const f = e.target.files[0]; e.target.value = ''
@@ -114,7 +118,7 @@ function Studio({ job, onClose, onChange, move }) {
     const { error } = await supabase.storage.from('media').upload(path, f, { upsert: true, contentType: f.type })
     setUp(0)
     if (error) return toast(error.message, 'err')
-    await save({ video_path: path, status: job.status === 'generating' || job.status === 'scripting' || job.status === 'requested' ? 'review' : job.status })
+    await save({ video_path: path, status: job.status === 'generating' || job.status === 'scripting' || job.status === 'requested' ? 'review' : job.status }, { close: false })
     if (old && old !== path) supabase.storage.from('media').remove([old])
   }
   async function del() {
@@ -132,10 +136,11 @@ function Studio({ job, onClose, onChange, move }) {
       footer={<>
         <button className="icon-btn danger" onClick={del} aria-label="حذف"><Icon name="trash" /></button>
         <span className="grow" />
-        {job.status !== 'rejected' && job.status !== 'ready' && <button className="btn ghost danger" onClick={() => move(job, 'rejected')}>رفض</button>}
+        {job.status !== 'rejected' && job.status !== 'ready' && <button className="btn ghost danger" onClick={() => { move(job, 'rejected'); onClose() }}>رفض</button>}
         <button className="btn ghost" onClick={() => save()} disabled={busy}>حفظ</button>
-        {idx >= 0 && idx < PIPELINE.length - 1 && <button className="btn" onClick={() => save({ status: PIPELINE[idx + 1] })} disabled={busy}>نقل إلى «{STATUS[PIPELINE[idx + 1]].label}» ←</button>}
-        {job.status === 'rejected' && <button className="btn" onClick={() => move(job, 'scripting')}>إعادة فتح</button>}
+        {idx >= 0 && idx < PIPELINE.length - 2 && <button className="btn ghost" onClick={() => save({ status: PIPELINE[idx + 1] })} disabled={busy}>نقل إلى «{STATUS[PIPELINE[idx + 1]].label}» ←</button>}
+        {idx >= 0 && idx < PIPELINE.length - 1 && <button className="btn" onClick={() => save({ status: 'ready' })} disabled={busy}>✓ إرسال لوليّ الأمر</button>}
+        {job.status === 'rejected' && <button className="btn" onClick={() => { move(job, 'scripting'); onClose() }}>إعادة فتح</button>}
       </>}>
       <ol className="pipe">
         {PIPELINE.map((s, i) => <li key={s} className={i < idx ? 'done' : i === idx ? 'cur' : ''} style={{ '--c': STATUS[s].color }}><span>{i < idx ? '✓' : i + 1}</span>{STATUS[s].label}</li>)}

@@ -13,7 +13,7 @@ export default function Children() {
   const nav = useNavigate()
 
   const load = () => supabase.from('children')
-    .select('id, full_name, birth_date, gender, color, parent_name, is_demo, created_at, assessments(assessed_at, total), video_jobs(status)')
+    .select('id, full_name, birth_date, gender, color, parent_name, parent_phone, parent_id, is_demo, created_at, parent:profiles!children_parent_id_fkey(full_name), assessments(assessed_at, total), video_jobs(status)')
     .order('created_at', { ascending: false })
     .then(({ data }) => setRows((data || []).map(k => {
       const as = [...(k.assessments || [])].sort((a, b) => a.assessed_at.localeCompare(b.assessed_at))
@@ -21,14 +21,19 @@ export default function Children() {
     })))
   useEffect(() => { load() }, [])
 
-  const list = useMemo(() => (rows || []).filter(k => !q || k.full_name.includes(q) || (k.parent_name || '').includes(q)), [rows, q])
+  // search the child, the parent's name on the file, the parent's app account and the phone number
+  const norm = t => (t || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim()
+  const list = useMemo(() => {
+    const n = norm(q)
+    return (rows || []).filter(k => !n || [k.full_name, k.parent_name, k.parent?.full_name, k.parent_phone].some(t => norm(t).includes(n)))
+  }, [rows, q])
 
   return (
     <>
       <header className="ph">
         <div><h1>الأطفال</h1><p className="muted">{rows ? `${rows.length} ملف متابعة` : '…'}</p></div>
         <div className="ph-actions">
-          <label className="search"><Icon name="search" size={18} /><input placeholder="ابحث باسم الطفل أو الوليّ" value={q} onChange={e => setQ(e.target.value)} aria-label="بحث" /></label>
+          <label className="search"><Icon name="search" size={18} /><input placeholder="ابحث بالطفل، وليّ الأمر أو الهاتف" value={q} onChange={e => setQ(e.target.value)} aria-label="بحث" /></label>
           <button className="btn" onClick={() => setParams({ new: '1' })}><Icon name="plus" />طفل جديد</button>
         </div>
       </header>
@@ -42,7 +47,7 @@ export default function Children() {
             <Link to={`/children/${k.id}`} key={k.id} className="kid-card" style={{ '--c': k.color, animationDelay: `${i * 40}ms` }}>
               <div className="kc-top">
                 <Avatar name={k.full_name} color={k.color} size={52} />
-                <div><b>{k.full_name}</b><small>{ageOf(k.birth_date)} · {k.gender === 'f' ? 'أنثى' : 'ذكر'}{k.is_demo && ' · تجريبي'}</small></div>
+                <div><b>{k.full_name}</b><small>{ageOf(k.birth_date)} · {k.gender === 'f' ? 'أنثى' : 'ذكر'}{k.is_demo && ' · تجريبي'}</small>{(k.parent?.full_name || k.parent_name) && <small className="kc-parent">👤 {k.parent?.full_name || k.parent_name}{k.parent ? ' · مربوط بالتطبيق' : ''}</small>}</div>
               </div>
               <div className="kc-stats">
                 <div><small>آخر ATEC</small><b>{k.last?.total ?? '—'}</b></div>

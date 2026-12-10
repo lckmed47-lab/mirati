@@ -277,3 +277,5 @@ a.kpi:hover, .kid-card:hover, .skill:hover { transform: translateY(-5px); }
 .known-av { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; color: #fff; font: 800 1.05rem var(--display); background: linear-gradient(135deg, #8b7bff, #3fb8e0); }
 .known-x { width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; border-radius: 12px; }
 .known-x:hover { background: rgba(255, 255, 255, .7); }
+
+.kc-parent { display: block; margin-top: 2px; color: var(--brand) !important; font-weight: 600; }
