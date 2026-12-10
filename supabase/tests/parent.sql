@@ -1,8 +1,9 @@
--- Expected: RESULT kids=1 all_ready=t vids_visible>0 log_ready=1 log_notready=0 other_log=0 child_insert=0 assess_visible=4
+-- Expected: RESULT kids=1 all_ready=t vids_visible>0 log_ready=1 log_notready=0 other_log=0 child_insert=0 assess_visible=4 old_date=0 logs_visible=1
 do $$
 declare u uuid := gen_random_uuid(); kid uuid; other uuid; rv uuid; nv uuid; ov uuid;
-  k int; allready bool; nvis int; a int; b int; c int; d int; asv int;
+  k int; allready bool; nvis int; a int; b int; c int; d int; asv int; e int; lv int;
 begin
+  insert into auth.users (id, email, aud, role) values (gen_random_uuid(), 'boot@x.test', 'authenticated', 'authenticated');
   insert into auth.users (id, email, aud, role) values (u, 'parent@x.test', 'authenticated', 'authenticated');
   update public.profiles set role = 'parent' where id = u;
   select child_id into kid from public.video_jobs where status = 'ready' limit 1;
@@ -20,5 +21,7 @@ begin
   begin insert into public.watch_logs (video_id, child_id, response) values (nv, kid, 2); b := 1; exception when others then b := 0; end;
   begin insert into public.watch_logs (video_id, child_id, response) values (ov, other, 2); c := 1; exception when others then c := 0; end;
   begin insert into public.children (full_name) values ('hack'); d := 1; exception when others then d := 0; end;
-  raise exception 'RESULT kids=% all_ready=% vids_visible=% log_ready=% log_notready=% other_log=% child_insert=% assess_visible=%', k, allready, nvis, a, b, c, d, asv;
+  begin insert into public.watch_logs (video_id, child_id, response, watched_on) values (rv, kid, 3, current_date - 30); e := 1; exception when others then e := 0; end;
+  select count(*) into lv from public.watch_logs;
+  raise exception 'RESULT kids=% all_ready=% vids_visible=% log_ready=% log_notready=% other_log=% child_insert=% assess_visible=% old_date=% logs_visible=%', k, allready, nvis, a, b, c, d, asv, e, lv;
 end $$;

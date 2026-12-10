@@ -13,7 +13,9 @@ const RESP = [
   { v: 2, e: '🙂', l: 'انتبه جيداً' },
   { v: 3, e: '🤩', l: 'متحمس جداً' },
 ]
-const today = () => new Date().toISOString().slice(0, 10)
+// local calendar day (toISOString would give the UTC day, wrong just after midnight in Algeria)
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const today = () => dayKey(new Date())
 
 function useFamily() {
   const [state, setState] = useState({ loading: true, kids: [], videos: [], logs: [], assessments: [] })
@@ -64,8 +66,8 @@ function Header({ kids, kid, setKidId, logs }) {
   const streak = useMemo(() => {
     const days = new Set(logs.filter(l => l.child_id === kid.id).map(l => l.watched_on))
     let n = 0; const d = new Date()
-    if (!days.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1)
-    while (days.has(d.toISOString().slice(0, 10))) { n++; d.setDate(d.getDate() - 1) }
+    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1)
+    while (days.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1) }
     return n
   }, [logs, kid.id])
   return (
@@ -94,7 +96,7 @@ function Week({ logs, kid }) {
   const names = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س']
   return (
     <div className="week" aria-label="مشاهدات هذا الأسبوع">
-      {days.map(d => { const k = d.toISOString().slice(0, 10); return <span key={k} className={set.has(k) ? 'on' : ''}><i>{set.has(k) ? '✓' : ''}</i>{names[d.getDay()]}</span> })}
+      {days.map(d => { const k = dayKey(d); return <span key={k} className={set.has(k) ? 'on' : ''}><i>{set.has(k) ? '✓' : ''}</i>{names[d.getDay()]}</span> })}
     </div>
   )
 }
@@ -157,7 +159,7 @@ function Watch({ videos, kid, reload }) {
   async function save() {
     if (!f.response) return toast('اختر كيف كانت استجابة طفلك', 'err')
     setBusy(true)
-    const { error } = await supabase.from('watch_logs').insert({ video_id: v.id, child_id: kid.id, response: f.response, imitated: !!f.imitated, note: f.note.trim() || null })
+    const { error } = await supabase.from('watch_logs').insert({ video_id: v.id, child_id: kid.id, watched_on: today(), response: f.response, imitated: !!f.imitated, note: f.note.trim() || null })
     setBusy(false)
     if (error) return toast(error.message, 'err')
     setStage('done'); reload()

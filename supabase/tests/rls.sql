@@ -2,6 +2,7 @@
 do $$
 declare u uuid := gen_random_uuid(); r1 text; r2 int; r3 int; r4 int;
 begin
+  insert into auth.users (id, email, aud, role) values (gen_random_uuid(), 'boot@x.test', 'authenticated', 'authenticated'); -- someone else is admin already
   insert into auth.users (id, email, aud, role) values (u, 'rls@x.test', 'authenticated', 'authenticated');
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);

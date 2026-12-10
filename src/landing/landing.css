@@ -432,3 +432,29 @@ section { position: relative; padding: clamp(80px, 12vw, 150px) clamp(20px, 5vw,
 @media (prefers-reduced-transparency: reduce) {
   .glass, .chip, .nav.scrolled, .eyebrow { backdrop-filter: none; background: #15123d; }
 }
+
+/* ───────── apps ───────── */
+.apps { padding: 40px 0 80px; }
+.apps-card { display: grid; grid-template-columns: 1.2fr .8fr; gap: 40px; align-items: center; padding: clamp(24px, 4vw, 56px); border-radius: 36px; overflow: hidden; }
+.apps-txt p { color: var(--muted, #b9b4e0); max-width: 46ch; }
+.apps-list { list-style: none; padding: 0; margin: 18px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.apps-list li { padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); font-size: .92rem; }
+.apps-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.apps-note { display: block; margin-top: 14px; opacity: .7; font-size: .85rem; }
+.apps-phone { justify-self: center; width: min(270px, 100%); padding: 16px; border-radius: 38px; background: #f6f4fc; color: #1c1838; display: grid; gap: 10px;
+  box-shadow: 0 0 0 8px #15123a, 0 0 0 9px rgba(255, 255, 255, .15), 0 40px 80px -30px rgba(124, 108, 242, .8); animation: apFloat 6s ease-in-out infinite; }
+.ap-head { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 22px; color: #fff; background: radial-gradient(circle at 15% 10%, rgba(124, 108, 242, .9), transparent 60%), linear-gradient(160deg, #2a1f78, #0e0b2a); }
+.ap-head small { display: block; font-size: .7rem; opacity: .75; } .ap-head b { font-size: 1.2rem; }
+.ap-av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #7c6cf2; font-weight: 800; }
+.ap-streak { margin-inline-start: auto; padding: 6px 10px; border-radius: 14px; background: rgba(255, 255, 255, .14); font-weight: 800; }
+.ap-card, .ap-vid { background: #fff; border-radius: 18px; padding: 12px; border: 1px solid #ebe9f5; }
+.ap-card b { font-size: .9rem; }
+.ap-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 8px; }
+.ap-week i { aspect-ratio: 1; border-radius: 8px; background: #efedf8; } .ap-week i.on { background: linear-gradient(135deg, #a99cff, #7c6cf2); }
+.ap-vid { display: flex; align-items: center; gap: 10px; font-size: .88rem; }
+.ap-vid span { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(160deg, #4b3fb0, #1c1838); }
+.ap-vid em { margin-inline-start: auto; font-style: normal; color: #0f7a50; font-weight: 800; } .ap-vid em.go { color: #fff; background: #7c6cf2; border-radius: 99px; padding: 2px 10px; }
+.ap-faces { display: flex; justify-content: space-around; font-size: 1.6rem; } .ap-faces span { opacity: .45; transition: .3s; } .ap-faces .on { opacity: 1; transform: scale(1.25); }
+@keyframes apFloat { 50% { transform: translateY(-10px) rotate(-1deg); } }
+@media (max-width: 860px) { .apps-card { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .apps-phone { animation: none; } }

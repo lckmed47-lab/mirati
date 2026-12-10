@@ -203,7 +203,7 @@ export default function ChildDetail() {
 const FACES = ['😕', '🙂', '🤩']
 function HomePractice({ logs, vids }) {
   if (!logs.length) return <p className="muted">لا توجد مشاهدات منزلية مسجّلة بعد.</p>
-  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (13 - i)); return d.toISOString().slice(0, 10) })
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (13 - i)); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })
   const per = Object.fromEntries(days.map(d => [d, logs.filter(l => l.watched_on === d)]))
   const imit = logs.filter(l => l.imitated).length
   const title = Object.fromEntries(vids.map(v => [v.id, v.skill]))
