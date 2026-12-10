@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase.js'
 import { NavCounts } from '../ctx.js'
 import { Icon, Skel, Avatar, Empty, useToast, ago } from '../ui.jsx'
 import { draftScenes } from '../../lib/atec.js'
+import { KidFace, SkillArt } from '../art.jsx'
 
 const ST = { new: ['جديدة', '#ff8a65'], seen: ['مقروءة', '#26c6da'], done: ['منجزة', '#34c38f'] }
 const KIND = { note: ['ملاحظة', '📝'], video: ['طلب فيديو', '🎬'] }
@@ -21,7 +22,7 @@ export default function Requests() {
 
   const load = async () => {
     const { data } = await supabase.from('parent_requests')
-      .select('*, child:children(id, full_name, color), parent:profiles(full_name), skill:skills(id, title, emoji, description, axis)')
+      .select('*, child:children(id, full_name, color, gender), parent:profiles(full_name), skill:skills(id, title, emoji, description, axis)')
       .order('created_at', { ascending: false }).limit(200)
     setRows(data || [])
     const news = (data || []).filter(r => r.status === 'new').map(r => r.id)
@@ -77,7 +78,7 @@ export default function Requests() {
       {!rows ? <Skel h={300} r={22} /> : !list.length ? <Empty icon="chat" title="لا رسائل هنا" text="عندما يرسل وليّ أمر ملاحظة أو يطلب فيديو من تطبيقه، تظهر هنا." /> : (
         <div className="lead-list">{list.map(r => (
           <article key={r.id} className={'lead req' + (fresh.has(r.id) ? ' is-new' : '')}>
-            <Avatar name={r.child?.full_name || '؟'} color={r.child?.color || '#7c6cf2'} size={46} />
+            <KidFace child={r.child} size={48} />
             <div className="lead-main">
               <div className="lead-h">
                 <Link to={`/children/${r.child?.id}`}><b>{r.child?.full_name}</b></Link>
@@ -85,7 +86,7 @@ export default function Requests() {
                 {fresh.has(r.id) && <span className="kind req-new">جديدة</span>}
                 <small>{ago(r.created_at)}</small>
               </div>
-              <div className="lead-c"><span>👤 {r.parent?.full_name || 'وليّ الأمر'}</span>{r.skill && <span>{r.skill.emoji} {r.skill.title}</span>}</div>
+              <div className="lead-c"><span>👤 {r.parent?.full_name || 'وليّ الأمر'}</span>{r.skill && <span className="req-skill"><SkillArt skill={r.skill} size={26} />{r.skill.title}</span>}</div>
               <p>{r.message}</p>
               <div className="req-reply">
                 <input placeholder="اكتب ردّاً يراه وليّ الأمر…" maxLength={1000} value={replies[r.id] ?? r.reply ?? ''} onChange={e => setReplies(x => ({ ...x, [r.id]: e.target.value }))} aria-label="الرد" />

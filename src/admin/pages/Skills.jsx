@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase.js'
 import { AXES, ITEMS } from '../../lib/atec.js'
 import { useAuth } from '../ctx.js'
 import { Icon, Skel, Modal, Field, Empty, useToast } from '../ui.jsx'
+import { KidFace, SkillArt } from '../art.jsx'
 
 export default function Skills() {
   const { isAdmin } = useAuth()
@@ -29,7 +30,7 @@ export default function Skills() {
           const a = AXES[s.axis - 1]
           return (
             <article key={s.id} className="skill" style={{ '--c': a.color, animationDelay: `${i * 35}ms` }}>
-              <div className="sk-top"><span className="sk-em">{s.emoji}</span><span className="sk-ax">{a.title}</span>
+              <div className="sk-top"><SkillArt skill={s} size={56} /><span className="sk-ax">{a.title}</span>
                 {isAdmin && <button className="icon-btn" onClick={() => setEdit(s)} aria-label={`تعديل ${s.title}`}><Icon name="edit" size={16} /></button>}</div>
               <h3>{s.title}</h3>
               <p>{s.description}</p>

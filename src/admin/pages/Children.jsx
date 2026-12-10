@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { Icon, Skel, Avatar, Empty, Modal, Field, useToast, ageOf, ago } from '../ui.jsx'
 import { Spark } from '../charts.jsx'
+import { KidFace, SkillArt } from '../art.jsx'
 
 const COLORS = ['#7c6cf2', '#ff8a65', '#26c6da', '#f06292', '#66bb6a', '#ffb300', '#5c6bc0', '#ab47bc']
 
@@ -46,7 +47,7 @@ export default function Children() {
           return (
             <Link to={`/children/${k.id}`} key={k.id} className="kid-card" style={{ '--c': k.color, animationDelay: `${i * 40}ms` }}>
               <div className="kc-top">
-                <Avatar name={k.full_name} color={k.color} size={52} />
+                <KidFace child={k} size={58} />
                 <div><b>{k.full_name}</b><small>{ageOf(k.birth_date)} · {k.gender === 'f' ? 'أنثى' : 'ذكر'}{k.is_demo && ' · تجريبي'}</small>{(k.parent?.full_name || k.parent_name) && <small className="kc-parent">👤 {k.parent?.full_name || k.parent_name}{k.parent ? ' · مربوط بالتطبيق' : ''}</small>}</div>
               </div>
               <div className="kc-stats">

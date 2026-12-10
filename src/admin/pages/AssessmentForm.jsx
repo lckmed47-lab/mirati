@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase.js'
 import { AXES, ITEMS, scoreAnswers, MAX_TOTAL } from '../../lib/atec.js'
 import { Icon, Skel, Avatar, useToast } from '../ui.jsx'
 import { Radar } from '../charts.jsx'
+import { KidFace, SkillArt } from '../art.jsx'
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
@@ -20,7 +21,7 @@ export default function AssessmentForm() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from('children').select('id, full_name, color').eq('id', id).maybeSingle(),
+      supabase.from('children').select('id, full_name, color, gender').eq('id', id).maybeSingle(),
       supabase.from('assessments').select('answers').eq('child_id', id).order('assessed_at', { ascending: false }).limit(1),
     ]).then(([c, a]) => { setK(c.data); setLastAns(a.data?.[0]?.answers || null) })
   }, [id])
@@ -53,7 +54,7 @@ export default function AssessmentForm() {
     <>
       <Link to={`/children/${id}`} className="crumb"><Icon name="back" size={16} />{k.full_name}</Link>
       <header className="ph">
-        <div className="ph-row"><Avatar name={k.full_name} color={k.color} size={52} /><div><h1>تقييم ATEC</h1><p className="muted">قائمة تقييم أعراض اضطراب التوحد · 77 بنداً · {k.full_name}</p></div></div>
+        <div className="ph-row"><KidFace child={k} size={52} /><div><h1>تقييم ATEC</h1><p className="muted">قائمة تقييم أعراض اضطراب التوحد · 77 بنداً · {k.full_name}</p></div></div>
         {lastAns && <button className="btn ghost" onClick={() => { setAns([...lastAns]); toast('تم نسخ إجابات آخر تقييم — عدّل ما تغيّر') }}>نسخ آخر تقييم</button>}
       </header>
 

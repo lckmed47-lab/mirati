@@ -5,6 +5,7 @@ import { STATUS, PIPELINE } from '../../lib/atec.js'
 import { useAuth } from '../ctx.js'
 import { Icon, Skel, Avatar, Badge, ago, useToast } from '../ui.jsx'
 import { Trend, Donut, AxisBars } from '../charts.jsx'
+import { KidFace, SkillArt } from '../art.jsx'
 
 const MONTHS = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 
@@ -20,7 +21,7 @@ export default function Overview() {
     const [a, l, c] = await Promise.all([
       supabase.rpc('admin_stats'),
       supabase.from('leads').select('id, full_name, kind, wilaya, status, created_at').order('created_at', { ascending: false }).limit(5),
-      supabase.from('children').select('id, full_name, color, assessments(assessed_at, total)').order('assessed_at', { referencedTable: 'assessments', ascending: false }).limit(1, { referencedTable: 'assessments' }),
+      supabase.from('children').select('id, full_name, color, gender, assessments(assessed_at, total)').order('assessed_at', { referencedTable: 'assessments', ascending: false }).limit(1, { referencedTable: 'assessments' }),
     ])
     if (a.error) return setErr(a.error.message)
     setSt(a.data); setLeads(l.data || [])
@@ -88,7 +89,7 @@ export default function Overview() {
         <div className="card">
           <div className="card-h"><h2>بحاجة لإعادة القياس</h2><span className="hint">+80 يوماً</span></div>
           {due ? (due.length ? <ul className="mini-list">{due.map(k => (
-            <li key={k.id}><Link to={`/children/${k.id}/assess`}><Avatar name={k.full_name} color={k.color} size={36} /><span><b>{k.full_name}</b><small>{k.last ? `آخر تقييم ${ago(k.last.assessed_at)}` : 'لم يُقيَّم بعد'}</small></span><Icon name="back" size={16} /></Link></li>
+            <li key={k.id}><Link to={`/children/${k.id}/assess`}><KidFace child={k} size={38} /><span><b>{k.full_name}</b><small>{k.last ? `آخر تقييم ${ago(k.last.assessed_at)}` : 'لم يُقيَّم بعد'}</small></span><Icon name="back" size={16} /></Link></li>
           ))}</ul> : <p className="muted ok-line">✓ كل الأطفال مقيَّمون حديثاً</p>) : <Skel h={160} />}
         </div>
         <div className="card">

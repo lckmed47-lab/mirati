@@ -1,5 +1,5 @@
 // Mirati service worker: the app shell opens offline; data always comes fresh from Supabase.
-const CACHE = 'mirati-v10'
+const CACHE = 'mirati-v11'
 const SHELL = ['./app/', './app/index.html', './manifest.webmanifest', './favicon.png', './logo.png', './icons/icon-192.png']
 
 self.addEventListener('install', e => {

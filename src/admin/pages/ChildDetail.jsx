@@ -5,6 +5,7 @@ import { AXES, STATUS, recommendSkills, priorities, draftScenes } from '../../li
 import { Icon, Skel, Avatar, Badge, Empty, useToast, ageOf, fmtDate } from '../ui.jsx'
 import { Trend, Radar, AxisBars } from '../charts.jsx'
 import { ChildForm } from './Children.jsx'
+import { KidFace, SkillArt } from '../art.jsx'
 
 export default function ChildDetail() {
   const { id } = useParams()
@@ -102,7 +103,7 @@ export default function ChildDetail() {
     <>
       <Link to="/children" className="crumb"><Icon name="back" size={16} />الأطفال</Link>
       <header className="child-hero" style={{ '--c': k.color }}>
-        <Avatar name={k.full_name} color={k.color} size={84} />
+        <KidFace child={k} size={96} />
         <div className="ch-info">
           <h1>{k.full_name}</h1>
           <p>{ageOf(k.birth_date)} · {k.gender === 'f' ? 'أنثى' : 'ذكر'} · وليّ الأمر: {k.parent_name || '—'} {k.parent_phone && <span dir="ltr">({k.parent_phone})</span>}</p>
@@ -151,7 +152,7 @@ export default function ChildDetail() {
                 const exists = vids.some(v => v.skill?.id === s.id && v.status !== 'rejected')
                 return (
                   <li key={s.id} style={{ '--c': a.color }}>
-                    <span className="rec-em">{s.emoji}</span>
+                    <SkillArt skill={s} size={46} />
                     <span className="rec-t"><b>{s.title}</b><small>{a.title} · البنود {s.atec_items.join('، ')}</small></span>
                     <span className="rec-m">{Math.round(s.score * 100)}%</span>
                     <button className="btn sm" disabled={exists || busySkill === s.id} onClick={() => makeVideo(s)}>{exists ? 'موجود' : busySkill === s.id ? <span className="spinner" /> : 'أنشئ فيديو'}</button>
@@ -167,7 +168,7 @@ export default function ChildDetail() {
         <div className="card">
           <div className="card-h"><h2>فيديوهات {k.full_name.split(' ')[0]}</h2><Link className="lnk" to="/videos">الاستوديو ←</Link></div>
           {vids.length ? <ul className="mini-list">{vids.map(v => (
-            <li key={v.id}><Link to={`/videos?open=${v.id}`}><span className="vid-em">{v.skill?.emoji || '🎬'}</span><span><b>{v.skill?.title || 'فيديو'}</b><small>{fmtDate(v.created_at)}</small></span><Badge color={STATUS[v.status].color}>{STATUS[v.status].label}</Badge></Link></li>
+            <li key={v.id}><Link to={`/videos?open=${v.id}`}><SkillArt skill={v.skill} size={40} /><span><b>{v.skill?.title || 'فيديو'}</b><small>{fmtDate(v.created_at)}</small></span><Badge color={STATUS[v.status].color}>{STATUS[v.status].label}</Badge></Link></li>
           ))}</ul> : <p className="muted">لا فيديوهات بعد — استعمل اقتراحات المحرك.</p>}
         </div>
         <div className="card">

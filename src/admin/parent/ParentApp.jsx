@@ -8,6 +8,7 @@ import { Player } from '../pages/Videos.jsx'
 import IosInstall from '../IosInstall.jsx'
 import Messages from './Messages.jsx'
 import './parent.css'
+import { KidFace, SkillArt } from '../art.jsx'
 
 const RESP = [
   { v: 1, e: '😕', l: 'صعب اليوم' },
@@ -24,7 +25,7 @@ function useFamily() {
   useEffect(() => () => { live.current = false }, [])
   const load = async () => {
     const [k, v, l, a] = await Promise.all([
-      supabase.from('children').select('id, full_name, color, birth_date').order('created_at'),
+      supabase.from('children').select('id, full_name, color, gender, birth_date').order('created_at'),
       supabase.from('video_jobs').select('id, child_id, scenes, video_path, views, updated_at, skill:skills(id, title, emoji, axis, duration_sec, description)').order('updated_at', { ascending: false }),
       supabase.from('watch_logs').select('id, video_id, child_id, watched_on, response, imitated, note, created_at').order('created_at', { ascending: false }).limit(200),
       supabase.from('assessments').select('child_id, assessed_at, total').order('assessed_at'),
@@ -112,13 +113,13 @@ function Header({ kids, kid, setKidId, logs }) {
         <button className="pa-out" onClick={signOut} aria-label="تسجيل الخروج"><Icon name="out" size={20} /></button>
       </div>
       <div className="pa-kid">
-        <Avatar name={kid.full_name} color={kid.color} size={64} />
+        <KidFace child={kid} size={70} />
         <div><small>بطل اليوم</small><h1>{kid.full_name.split(' ')[0]}</h1></div>
         <div className="streak" title="أيام متتالية من المشاهدة"><b>🔥 {streak}</b><small>{streak === 1 ? 'يوم' : 'أيام'} متتالية</small></div>
       </div>
       {kids.length > 1 && (
         <div className="kid-switch" role="tablist" aria-label="اختر الطفل">
-          {kids.map(k => <button key={k.id} role="tab" aria-selected={k.id === kid.id} onClick={() => setKidId(k.id)}><Avatar name={k.full_name} color={k.color} size={28} />{k.full_name.split(' ')[0]}</button>)}
+          {kids.map(k => <button key={k.id} role="tab" aria-selected={k.id === kid.id} onClick={() => setKidId(k.id)}><KidFace child={k} size={30} ring={false} />{k.full_name.split(' ')[0]}</button>)}
         </div>
       )}
     </header>
@@ -160,7 +161,7 @@ function Home(p) {
           <div className="vid-list">
             {mine.map((v, i) => (
               <NavLink to={`/watch/${v.id}`} key={v.id} className={'vid' + (watchedToday.has(v.id) ? ' seen' : '')} style={{ animationDelay: `${i * 60}ms` }}>
-                <span className="vid-thumb"><Avatar name={kid.full_name} color={kid.color} size={46} /><em>{v.skill?.emoji || '🎬'}</em><i className="vid-play"><Icon name="play" size={16} /></i></span>
+                <span className="vid-thumb"><KidFace child={kid} size={50} ring={false} /><em><SkillArt skill={v.skill} size={34} /></em><i className="vid-play"><Icon name="play" size={16} /></i></span>
                 <span className="vid-t"><b>{v.skill?.title || 'فيديو'}</b><small>{Math.round((v.scenes || []).reduce((s, x) => s + (+x.sec || 0), 0) || v.skill?.duration_sec || 45)} ثانية · شوهد {v.views} مرة</small></span>
                 {watchedToday.has(v.id) ? <span className="vid-ok">✓ اليوم</span> : <span className="vid-go">شاهد</span>}
               </NavLink>
@@ -208,7 +209,7 @@ function Watch({ videos, kid, reload }) {
   return (
     <main className="pa-wrap watch">
       <button className="pa-back" onClick={() => nav('/')}><Icon name="back" size={18} />رجوع</button>
-      <h1 className="watch-t">{v.skill?.emoji} {v.skill?.title}</h1>
+      <h1 className="watch-t"><SkillArt skill={v.skill} size={44} /> {v.skill?.title}</h1>
       <Player scenes={v.scenes || []} child={kid} skill={v.skill} videoUrl={url} onDone={() => setStage(s => s === 'watch' ? 'ask' : s)} />
       {stage === 'watch' && <button className="pa-btn ghost" onClick={() => setStage('ask')}>انتهينا من المشاهدة ←</button>}
       {stage === 'ask' && (

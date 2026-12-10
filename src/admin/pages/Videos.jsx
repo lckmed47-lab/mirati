@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { AXES, STATUS, PIPELINE, draftScenes } from '../../lib/atec.js'
 import { Icon, Skel, Avatar, Modal, Field, useToast, ago } from '../ui.jsx'
+import { KidFace, SkillArt } from '../art.jsx'
 
 const COLS = [...PIPELINE, 'rejected']
 const PRI = { 1: ['عاجل', '#f46a6a'], 2: ['عادي', '#8b93a7'], 3: ['منخفض', '#b9bfcc'] }
@@ -17,7 +18,7 @@ export default function Videos() {
   const [showRejected, setShowRejected] = useState(false)
 
   const load = () => supabase.from('video_jobs')
-      .select('*, child:children(id, full_name, color, parent_id), skill:skills(id, title, emoji, axis, duration_sec, description)')
+      .select('*, child:children(id, full_name, color, gender, parent_id), skill:skills(id, title, emoji, axis, duration_sec, description)')
     .order('priority').order('updated_at', { ascending: false })
     .then(({ data, error }) => error ? toast(error.message, 'err') : setJobs(data))
   useEffect(() => { load() }, [])
@@ -56,8 +57,8 @@ export default function Videos() {
                 {!jobs ? [1, 2].map(i => <Skel key={i} h={96} r={16} />) : list.map(j => (
                   <button key={j.id} className="job" draggable onDragStart={() => setDrag(j)} onDragEnd={() => setDrag(null)}
                     onClick={() => setParams({ open: j.id })} style={{ '--k': j.child?.color }}>
-                    <span className="job-top"><span className="job-em">{j.skill?.emoji || '🎬'}</span><b>{j.skill?.title || 'بدون مهارة'}</b></span>
-                    <span className="job-mid"><Avatar name={j.child?.full_name} color={j.child?.color} size={24} />{j.child?.full_name}</span>
+                    <span className="job-top"><SkillArt skill={j.skill} size={38} /><b>{j.skill?.title || 'بدون مهارة'}</b></span>
+                    <span className="job-mid"><KidFace child={j.child} size={26} ring={false} />{j.child?.full_name}</span>
                     <span className="job-foot">
                       <span className="pri" style={{ '--p': PRI[j.priority][1] }}>{PRI[j.priority][0]}</span>
                       {j.video_path && <span title="ملف فيديو مرفوع">📎</span>}
@@ -224,7 +225,7 @@ export function Player({ scenes, child, skill, videoUrl, onDone }) {
       <div className="sb-stage">
         {i >= 0 && sc ? (
           <div className="sb-scene" key={i}>
-            <div className="sb-hero"><Avatar name={child?.full_name} color={child?.color} size={86} /><span className="sb-em">{skill?.emoji}</span></div>
+            <div className="sb-hero"><KidFace child={child} size={96} /><span className="sb-em"><SkillArt skill={skill} size={46} /></span></div>
             <p>{sc.t}</p>
           </div>
         ) : (
