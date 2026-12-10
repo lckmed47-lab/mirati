@@ -79,7 +79,13 @@ export function ChildForm({ child, onClose, onSaved }) {
     const er = {}
     if (f.full_name.trim().length < 2) er.full_name = 'الاسم مطلوب'
     if (f.birth_date && new Date(f.birth_date) > new Date()) er.birth_date = 'تاريخ في المستقبل'
-    setErr(er); if (Object.keys(er).length) return
+    setErr(er)
+    if (Object.keys(er).length) {
+      // on a phone the field may be scrolled out of sight: say it and bring it into view
+      toast(Object.values(er)[0], 'err')
+      requestAnimationFrame(() => document.querySelector('.modal [aria-invalid="true"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+      return
+    }
     setBusy(true)
     const row = { ...f, full_name: f.full_name.trim(), birth_date: f.birth_date || null, parent_id: f.parent_id || null }
     const q = child ? supabase.from('children').update(row).eq('id', child.id).select('id').single()
@@ -97,7 +103,7 @@ export function ChildForm({ child, onClose, onSaved }) {
       <form onSubmit={save} className="form-grid">
         <Field label="اسم الطفل الكامل" error={err.full_name}><input value={f.full_name} onChange={set('full_name')} maxLength={120} aria-invalid={!!err.full_name} /></Field>
         <div className="row2">
-          <Field label="تاريخ الميلاد" error={err.birth_date}><input type="date" value={f.birth_date} onChange={set('birth_date')} dir="ltr" /></Field>
+          <Field label="تاريخ الميلاد" error={err.birth_date}><input type="date" value={f.birth_date} onChange={set('birth_date')} dir="ltr" aria-invalid={!!err.birth_date} /></Field>
           <Field label="الجنس"><select value={f.gender} onChange={set('gender')}><option value="m">ذكر</option><option value="f">أنثى</option></select></Field>
         </div>
         <div className="row2">

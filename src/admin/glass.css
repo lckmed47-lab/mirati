@@ -207,3 +207,28 @@ a.kpi:hover, .kid-card:hover, .skill:hover { transform: translateY(-5px); }
   .nav-open .side-link:nth-child(4) { animation-delay: .12s; } .nav-open .side-link:nth-child(5) { animation-delay: .16s; }
   .nav-open .side-link:nth-child(6) { animation-delay: .2s; } .nav-open .side-link:nth-child(7) { animation-delay: .24s; }
 }
+
+/* ── iPhone: notch, status bar and home indicator ──
+   The app runs edge to edge (viewport-fit=cover, translucent status bar when installed),
+   so anything at the very top or bottom must step out of the safe areas. */
+@media (max-width: 1000px) {
+  .topbar-m { padding-top: calc(10px + env(safe-area-inset-top)); padding-inline: calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-left)); }
+  .topbar-m .icon-btn { width: 48px; height: 48px; }
+  .side { padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); height: 100dvh; }
+}
+.page { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+.login-art { padding-top: calc(40px + env(safe-area-inset-top)); }
+.wait { padding-top: calc(20px + env(safe-area-inset-top)); }
+.toasts { bottom: calc(20px + env(safe-area-inset-bottom)); }
+.modal { max-height: calc(100dvh - 40px); }
+@media (max-width: 640px) {
+  /* bottom sheet: always fits the visible screen, buttons stay above Safari's bar and the home indicator */
+  .modal { max-height: calc(100dvh - 12px - env(safe-area-inset-top)); }
+  .modal > footer { position: sticky; bottom: 0; padding-bottom: calc(14px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .9); border-radius: 0 0 0 0; }
+  .modal > footer .btn { flex: 1; min-height: 50px; }
+  .modal-body { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 640px) {
+  /* messages drop from the top so they never cover the sheet's buttons */
+  .toasts { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+}
