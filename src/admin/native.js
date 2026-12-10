@@ -7,7 +7,9 @@ export function setupPlatform(navigate) {
   if (started) return
   started = true
   if (!isNative && import.meta.env.PROD && 'serviceWorker' in navigator) {
-    addEventListener('load', () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {}))
+    const reg = () => navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(() => {})
+    // React effects often run after 'load' has already fired
+    if (document.readyState === 'complete') reg(); else addEventListener('load', reg)
   }
   if (isNative) {
     import('@capacitor/app').then(({ App }) => {
