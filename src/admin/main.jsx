@@ -152,6 +152,19 @@ class Boundary extends Component {
   }
 }
 
+// An e-mail confirmation link lands here with the session (or an error) in the URL hash.
+// Let Supabase read it before the hash router touches the hash.
+const authHash = /access_token=|error_description=/.test(location.hash)
+if (/error_description=/.test(location.hash)) {
+  const msg = new URLSearchParams(location.hash.slice(1)).get('error_description')
+  sessionStorage.setItem('mirati-auth-error', msg || 'link error')
+}
+;(authHash ? supabase.auth.getSession().catch(() => {}) : Promise.resolve()).then(() => {
+  if (authHash) history.replaceState(null, '', location.pathname + '#/')
+  renderApp()
+})
+
+function renderApp() {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Boundary>
@@ -163,3 +176,4 @@ createRoot(document.getElementById('root')).render(
     </Boundary>
   </StrictMode>
 )
+}

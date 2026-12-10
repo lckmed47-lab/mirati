@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase.js'
-import { SITE } from '../native.js'
+import { SITE, isNative } from '../native.js'
 
 export default function Login() {
   const [mode, setMode] = useState('in')
   const [f, setF] = useState({ name: '', email: '', password: '' })
-  const [err, setErr] = useState('')
+  const [err, setErr] = useState(() => {
+    const e = sessionStorage.getItem('mirati-auth-error') // cleared in the effect below (StrictMode runs this twice)
+    return e ? 'رابط التأكيد منتهي أو مستعمل من قبل. إذا كنت أكّدت بريدك، سجّل الدخول مباشرة بكلمة المرور.' : ''
+  })
   const [info, setInfo] = useState('')
+  useEffect(() => { sessionStorage.removeItem('mirati-auth-error') }, [])
   const [busy, setBusy] = useState(false)
   const set = k => e => setF({ ...f, [k]: e.target.value })
 
@@ -23,10 +27,12 @@ export default function Login() {
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
-          options: { data: { full_name: f.name.trim() }, emailRedirectTo: location.origin + location.pathname },
+          options: { data: { full_name: f.name.trim() }, emailRedirectTo: isNative ? 'https://mirati.surge.sh/app/' : location.origin + location.pathname },
         })
         if (error) throw error
-        if (!data.session) setInfo('أرسلنا رابط تأكيد إلى بريدك. افتحه ثم سجّل الدخول.')
+        // Supabase answers an existing e-mail with a fake success and no identities
+        if (data.user && !data.user.identities?.length) { setMode('in'); setInfo('هذا البريد مسجّل مسبقاً. أدخل كلمة المرور واضغط «دخول».'); return }
+        if (!data.session) setInfo('أرسلنا رابط تأكيد إلى بريدك. افتحه، ثم ارجع هنا وسجّل الدخول.')
       }
     } catch (ex) {
       const m = ex.message || ''
