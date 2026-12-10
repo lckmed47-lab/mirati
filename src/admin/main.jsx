@@ -16,6 +16,7 @@ import Users from './pages/Users.jsx'
 import ParentApp from './parent/ParentApp.jsx'
 import { SITE, setupPlatform } from './native.js'
 import './admin.css'
+import './glass.css'
 
 
 function AuthProvider({ children }) {

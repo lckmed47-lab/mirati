@@ -93,7 +93,7 @@ export function AxisBars({ scores, compare }) {
         return (
           <div key={a.n} className="ab" style={{ '--c': a.color }}>
             <div className="ab-top"><span>{a.emoji} {a.title}</span>
-              <span><b>{v}</b><small> من {a.max}</small>{diff != null && diff !== 0 && <em className={diff < 0 ? 'good' : 'bad'}>{diff > 0 ? '+' : ''}{diff}</em>}</span></div>
+              <span><b>{v}</b><small> من {a.max}</small>{diff != null && diff !== 0 && <em dir="ltr" className={diff < 0 ? 'good' : 'bad'}>{diff > 0 ? '+' : ''}{diff}</em>}</span></div>
             <div className="ab-track"><i style={{ width: `${p * 100 * t}%` }} />{c != null && <s style={{ insetInlineStart: `${(c / a.max) * 100}%` }} title="التقييم السابق" />}</div>
           </div>
         )

@@ -46,7 +46,7 @@ export default function Children() {
               </div>
               <div className="kc-stats">
                 <div><small>آخر ATEC</small><b>{k.last?.total ?? '—'}</b></div>
-                <div><small>التغيّر</small><b className={delta == null ? '' : delta <= 0 ? 'good' : 'bad'}>{delta == null ? '—' : (delta > 0 ? '+' : '') + delta}</b></div>
+                <div><small>التغيّر</small><b dir="ltr" className={delta == null ? '' : delta <= 0 ? 'good' : 'bad'}>{delta == null ? '—' : (delta > 0 ? '+' : '') + delta}</b></div>
                 <div><small>فيديوهات</small><b>{k.ready}</b></div>
               </div>
               <div className="kc-foot"><Spark values={k.as.map(a => a.total)} color={k.color} /><small>{k.last ? ago(k.last.assessed_at) : 'بلا تقييم'}</small></div>
