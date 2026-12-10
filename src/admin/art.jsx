@@ -5,6 +5,11 @@ const hash = s => { let h = 2166136261; for (const c of String(s || '')) h = Mat
 const SKIN = ['#f7d7c4', '#efc3a4', '#e0a983', '#c98d66', '#a8714f', '#f3cdb0']
 const HAIR = ['#2b1d16', '#4a2f22', '#6b4226', '#1f1a2e', '#8a5a2b', '#3a2a20']
 const girlish = g => g === 'f'
+// the same skin / hair / shirt as the child's face, so the cartoon hero looks like their avatar
+export function kidLook(child) {
+  const seed = hash(child?.id || child?.full_name)
+  return { skin: SKIN[seed % SKIN.length], hair: HAIR[(seed >> 3) % HAIR.length], shirt: child?.color || '#7c6cf2', girl: girlish(child?.gender) }
+}
 
 /* ───────── child face ───────── */
 export function KidFace({ child, size = 48, ring = true }) {

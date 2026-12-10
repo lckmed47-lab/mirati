@@ -310,3 +310,6 @@ a.kpi:hover, .kid-card:hover, .skill:hover { transform: translateY(-5px); }
 .kid-switch button { padding-inline-start: 4px; }
 .child-hero .kidface { width: 96px; height: 96px; }
 @media (prefers-reduced-motion: reduce) { .kidface .kf-eyes { animation: none; } }
+
+.toon-tag { font-size: .72rem; font-weight: 700; font-style: normal; padding: 1px 8px; border-radius: 99px; color: #7c3aed; background: rgba(167, 139, 250, .2); white-space: nowrap; }
+.vid-t .toon-tag { display: inline-block; margin-inline-start: 6px; }

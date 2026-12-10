@@ -1,0 +1,49 @@
+/* cartoon self-modeling player */
+.player.cartoon { position: relative; aspect-ratio: 9 / 14; border-radius: 22px; overflow: hidden; background: #0e0b2a; isolation: isolate; }
+.cartoon-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cartoon-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.cartoon-cap { position: absolute; inset-inline: 12px; bottom: 22px; z-index: 4; margin: 0; text-align: center; font: 800 1.05rem/1.55 var(--display, Alexandria), sans-serif; color: #fff;
+  padding: 10px 14px; border-radius: 16px; background: rgba(14, 11, 42, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .5s cubic-bezier(.22, 1, .36, 1); }
+.cartoon-cap.on { opacity: 1; transform: none; }
+.cartoon-bar { position: absolute; top: 10px; inset-inline: 12px; z-index: 4; display: flex; gap: 4px; }
+.cartoon-bar i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.cartoon-bar b { display: block; height: 100%; width: 0; background: #fff; }
+.cartoon-start { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 12px; border: 0; cursor: pointer; color: #fff;
+  background: radial-gradient(circle at 50% 40%, rgba(124, 108, 242, .5), rgba(14, 11, 42, .82)); font: 800 1.15rem var(--display, Alexandria), sans-serif; transition: opacity .4s; }
+.cartoon-start span { width: 82px; height: 82px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .18); box-shadow: 0 0 0 12px rgba(255, 255, 255, .07);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: cPulse 2s ease-in-out infinite; padding-inline-start: 5px; }
+.cartoon-start small { font: 500 .82rem var(--body, sans-serif); opacity: .85; }
+.cartoon-start.hide { opacity: 0; pointer-events: none; }
+@keyframes cPulse { 50% { transform: scale(1.08); } }
+
+.cartoon svg * { transform-box: fill-box; }
+.cartoon .walk .legL { animation: cLegA .5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.cartoon .walk .legR { animation: cLegB .5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.cartoon .walk .body-bob { animation: cBob .25s ease-in-out infinite alternate; }
+@keyframes cLegA { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
+@keyframes cLegB { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes cBob { to { transform: translateY(-4px); } }
+.cartoon .arm { transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
+/* shoulders are fixed pivots in the child's own coordinates, whatever is drawn on the hands */
+.cartoon .armL { transform-box: view-box; transform-origin: -45.5px -160px; }
+.cartoon .armR { transform-box: view-box; transform-origin: 45.5px -160px; }
+.cartoon .momArm { transform-box: view-box; transform-origin: 50px -228px; }
+.cartoon .mouth-o { opacity: 0; } .cartoon .talk .mouth-o { opacity: 1; animation: cTalk .22s ease-in-out infinite alternate; transform-origin: center; } .cartoon .talk .mouth-s { opacity: 0; }
+@keyframes cTalk { to { transform: scaleY(.45); } }
+.cartoon .blink { transform-origin: center; animation: cBlink 4s infinite; }
+@keyframes cBlink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.cartoon .mover { transition: transform 1.8s cubic-bezier(.22, 1, .36, 1); }
+.cartoon .fade { transition: opacity .6s; }
+.cartoon .pop { transition: opacity .4s, transform .6s cubic-bezier(.22, 1, .36, 1); transform-origin: center; }
+.cartoon .rub { animation: cRub .3s ease-in-out infinite alternate; }
+@keyframes cRub { from { translate: -5px 3px; } to { translate: 5px -3px; } }
+.cartoon .stream { animation: cStream .5s linear infinite; }
+@keyframes cStream { to { stroke-dashoffset: -24; } }
+.cartoon .bubble { animation: cRise 2.6s ease-in infinite; opacity: 0; }
+@keyframes cRise { 0% { opacity: 0; transform: translateY(0) scale(.6); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-120px) scale(1.2); } }
+.cartoon .sparkle { animation: cTwinkle 1.2s ease-in-out infinite; transform-origin: center; }
+@keyframes cTwinkle { 50% { transform: scale(1.5) rotate(20deg); opacity: .6; } }
+.cartoon .jump { animation: cJump .6s cubic-bezier(.22, 1, .36, 1) infinite alternate; }
+@keyframes cJump { to { transform: translateY(-26px); } }
+@media (prefers-reduced-motion: reduce) { .cartoon .walk *, .cartoon .rub, .cartoon .stream, .cartoon .bubble, .cartoon .sparkle, .cartoon .jump, .cartoon .blink { animation: none !important; } }

@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase.js'
 import { AXES, STATUS, PIPELINE, draftScenes } from '../../lib/atec.js'
 import { Icon, Skel, Avatar, Modal, Field, useToast, ago } from '../ui.jsx'
 import { KidFace, SkillArt } from '../art.jsx'
+import { CartoonPlayer, hasCartoon } from '../cartoon.jsx'
 
 const COLS = [...PIPELINE, 'rejected']
 const PRI = { 1: ['عاجل', '#f46a6a'], 2: ['عادي', '#8b93a7'], 3: ['منخفض', '#b9bfcc'] }
@@ -62,6 +63,7 @@ export default function Videos() {
                     <span className="job-foot">
                       <span className="pri" style={{ '--p': PRI[j.priority][1] }}>{PRI[j.priority][0]}</span>
                       {j.video_path && <span title="ملف فيديو مرفوع">📎</span>}
+                      {!j.video_path && hasCartoon(j.skill) && <span className="toon-tag" title="فيديو كرتوني جاهز يُولَّد تلقائياً">🎨 كرتوني</span>}
                       <small>{ago(j.updated_at)}</small>
                     </span>
                   </button>
@@ -196,8 +198,12 @@ function buildPrompt(job, scenes) {
   ].join('\n')
 }
 
-/* Animated storyboard preview, or the real uploaded video */
-export function Player({ scenes, child, skill, videoUrl, onDone }) {
+/* The real uploaded video; else the cartoon film when the skill has one; else the animated storyboard */
+export function Player(p) {
+  if (!p.videoUrl && hasCartoon(p.skill)) return <CartoonPlayer child={p.child} skill={p.skill} onDone={p.onDone} />
+  return <StoryPlayer {...p} />
+}
+function StoryPlayer({ scenes, child, skill, videoUrl, onDone }) {
   const [i, setI] = useState(-1)
   const [t0, setT0] = useState(0)
   const [prog, setProg] = useState(0)

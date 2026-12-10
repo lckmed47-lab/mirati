@@ -8,7 +8,8 @@ import { Player } from '../pages/Videos.jsx'
 import IosInstall from '../IosInstall.jsx'
 import Messages from './Messages.jsx'
 import './parent.css'
-import { KidFace, SkillArt } from '../art.jsx'
+import { KidFace, SkillArt, skillKey } from '../art.jsx'
+import { hasCartoon, CARTOON_SECONDS } from '../cartoon.jsx'
 
 const RESP = [
   { v: 1, e: '😕', l: 'صعب اليوم' },
@@ -162,7 +163,7 @@ function Home(p) {
             {mine.map((v, i) => (
               <NavLink to={`/watch/${v.id}`} key={v.id} className={'vid' + (watchedToday.has(v.id) ? ' seen' : '')} style={{ animationDelay: `${i * 60}ms` }}>
                 <span className="vid-thumb"><KidFace child={kid} size={50} ring={false} /><em><SkillArt skill={v.skill} size={34} /></em><i className="vid-play"><Icon name="play" size={16} /></i></span>
-                <span className="vid-t"><b>{v.skill?.title || 'فيديو'}</b><small>{Math.round((v.scenes || []).reduce((s, x) => s + (+x.sec || 0), 0) || v.skill?.duration_sec || 45)} ثانية · شوهد {v.views} مرة</small></span>
+                <span className="vid-t"><b>{v.skill?.title || 'فيديو'}</b>{!v.video_path && hasCartoon(v.skill) && <em className="toon-tag">🎨 فيديو كرتوني</em>}<small>{!v.video_path && hasCartoon(v.skill) ? CARTOON_SECONDS[skillKey(v.skill)] : Math.round((v.scenes || []).reduce((s, x) => s + (+x.sec || 0), 0) || v.skill?.duration_sec || 45)} ثانية · شوهد {v.views} مرة</small></span>
                 {watchedToday.has(v.id) ? <span className="vid-ok">✓ اليوم</span> : <span className="vid-go">شاهد</span>}
               </NavLink>
             ))}
