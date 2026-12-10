@@ -50,7 +50,7 @@ export default function Login() {
       <div className="login-art" aria-hidden="true">
         <div className="orb o1" /><div className="orb o2" /><div className="orb o3" />
         <div className="login-quote">
-          <img src="../logo.png" alt="" width="64" height="64" />
+          <span className="float-logo"><i className="ripple" /><i className="ripple r2" /><img src="../logo.png" alt="" width="96" height="96" /></span>
           <h2>كل طفل يستحق أن يرى<br /><span className="iri">أفضل نسخة من نفسه</span>.</h2>
           <p>لوحة تحكم الفريق العلاجي: الأطفال، تقييمات ATEC، واستوديو فيديوهات النمذجة الذاتية.</p>
         </div>
