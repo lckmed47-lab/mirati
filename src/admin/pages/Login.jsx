@@ -39,7 +39,9 @@ export default function Login() {
       setErr(m.includes('Invalid login') ? 'البريد أو كلمة المرور غير صحيحة.'
         : m.includes('not confirmed') ? 'لم يتم تأكيد البريد بعد. افتح رابط التأكيد في بريدك.'
         : m.includes('already registered') ? 'هذا البريد مسجّل مسبقاً. سجّل الدخول.'
-        : m.includes('rate limit') ? 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.' : m)
+        : /rate limit|security purposes/i.test(m) ? (mode === 'up'
+          ? 'إذا ضغطت «إنشاء» من قبل فحسابك أُنشئ غالباً: افتح رسالة التأكيد في بريدك (وفي مجلد Spam)، ثم سجّل الدخول من تبويب «دخول». لا تعد إنشاء الحساب.'
+          : 'محاولات كثيرة. انتظر دقيقة ثم أعد المحاولة.') : m)
     } finally { setBusy(false) }
   }
 
