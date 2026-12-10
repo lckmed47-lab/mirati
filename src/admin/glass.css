@@ -232,3 +232,12 @@ a.kpi:hover, .kid-card:hover, .skill:hover { transform: translateY(-5px); }
   /* messages drop from the top so they never cover the sheet's buttons */
   .toasts { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 }
+
+/* windows never grow wider than the screen (the studio's step strip used to push it to ~670px on phones) */
+.modal { min-width: 0; max-width: 100%; }
+.modal-body, .studio > *, .studio-r, .sheet-h { min-width: 0; }
+.pipe { max-width: 100%; scrollbar-width: none; } .pipe::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .modal > footer { flex-wrap: wrap; }
+  .modal > footer .btn:not(.ghost) { flex: 1 1 100%; order: -1; white-space: normal; }
+}
