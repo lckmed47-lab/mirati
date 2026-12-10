@@ -17,6 +17,7 @@ export default function Messages({ kid, Header, headerProps }) {
   const load = () => supabase.from('parent_requests').select('id, kind, message, status, reply, created_at, skill:skills(title, emoji)')
     .eq('child_id', kid.id).order('created_at', { ascending: false }).limit(30).then(({ data }) => setList(data || []))
   useEffect(() => { load() }, [kid.id]) // eslint-disable-line
+  useEffect(() => { addEventListener('mirati:requests', load); return () => removeEventListener('mirati:requests', load) }, [kid.id]) // eslint-disable-line
   useEffect(() => { supabase.from('skills').select('id, title, emoji').order('axis').then(({ data }) => setSkills(data || [])) }, [])
 
   async function send(e) {

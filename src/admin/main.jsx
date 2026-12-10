@@ -3,7 +3,7 @@ import { AuthCtx, useAuth, NavCounts } from './ctx.js'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
-import { Icon, ToastProvider, Avatar } from './ui.jsx'
+import { Icon, ToastProvider, Avatar, useToast } from './ui.jsx'
 import Login from './pages/Login.jsx'
 import Overview from './pages/Overview.jsx'
 import Children from './pages/Children.jsx'
@@ -65,6 +65,20 @@ function Shell({ children }) {
     supabase.from('parent_requests').select('id', { count: 'exact', head: true }).eq('status', 'new'),
   ]).then(([l, r]) => setCounts({ leads: l.count || 0, requests: r.count || 0 }))
   useEffect(() => { refresh() }, [])
+  // live: a parent's message or a home viewing shows up without reloading
+  const toast = useToast()
+  useEffect(() => {
+    const ch = supabase.channel('team-live')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'parent_requests' }, ({ new: r }) => {
+        toast(r.kind === 'video' ? '🎬 طلب فيديو جديد من وليّ أمر' : '💬 ملاحظة جديدة من وليّ أمر'); refresh()
+        window.dispatchEvent(new Event('mirati:requests'))
+      })
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'watch_logs' }, () => window.dispatchEvent(new Event('mirati:watch')))
+      .subscribe()
+    const vis = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', vis)
+    return () => { supabase.removeChannel(ch); document.removeEventListener('visibilitychange', vis) }
+  }, []) // eslint-disable-line
   useEffect(() => { setOpen(false); window.scrollTo(0, 0) }, [loc.pathname])
   return (
     <NavCounts.Provider value={{ ...counts, refresh }}>

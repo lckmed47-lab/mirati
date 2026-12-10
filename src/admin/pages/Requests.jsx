@@ -34,6 +34,7 @@ export default function Requests() {
     }
   }
   useEffect(() => { load() }, []) // eslint-disable-line
+  useEffect(() => { addEventListener('mirati:requests', load); return () => removeEventListener('mirati:requests', load) }, []) // eslint-disable-line
   const list = useMemo(() => (rows || []).filter(r => !st || r.status === st), [rows, st])
 
   async function patch(r, values, msg) {

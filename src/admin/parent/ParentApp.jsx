@@ -34,6 +34,33 @@ function useFamily() {
     setState({ loading: false, error, kids: k.data || [], videos: v.data || [], logs: l.data || [], assessments: a.data || [] })
   }
   useEffect(() => { load() }, [])
+
+  // live: a video sent from the dashboard appears at once (Realtime respects RLS, so only this family's rows arrive)
+  const toast = useToast()
+  const known = useRef(null)
+  useEffect(() => {
+    if (state.loading) return
+    const ids = new Set(state.videos.map(v => v.id))
+    if (known.current) {
+      const fresh = state.videos.filter(v => !known.current.has(v.id))
+      if (fresh.length) toast(fresh.length > 1 ? `🎬 وصلت ${fresh.length} فيديوهات جديدة!` : `🎬 فيديو جديد وصل: ${fresh[0].skill?.title || ''}`)
+    }
+    known.current = ids
+  }, [state.videos]) // eslint-disable-line
+  useEffect(() => {
+    let t
+    const soon = () => { clearTimeout(t); t = setTimeout(load, 400) }
+    const ch = supabase.channel('family-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'video_jobs' }, soon)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'parent_requests' }, () => window.dispatchEvent(new Event('mirati:requests')))
+      .subscribe()
+    // back to the app (iPhone keeps it asleep in the background): refresh, and every minute while open as a safety net
+    const vis = () => { if (document.visibilityState === 'visible') soon() }
+    document.addEventListener('visibilitychange', vis)
+    addEventListener('online', soon); addEventListener('focus', vis)
+    const iv = setInterval(() => document.visibilityState === 'visible' && load(), 60000)
+    return () => { clearTimeout(t); clearInterval(iv); supabase.removeChannel(ch); document.removeEventListener('visibilitychange', vis); removeEventListener('online', soon); removeEventListener('focus', vis) }
+  }, []) // eslint-disable-line
   return { ...state, reload: load }
 }
 
