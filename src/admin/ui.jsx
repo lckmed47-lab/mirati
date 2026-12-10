@@ -56,14 +56,16 @@ export function ToastProvider({ children }) {
 /* ───────── modal ───────── */
 export function Modal({ title, onClose, children, wide, footer }) {
   const ref = useRef()
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
   useEffect(() => {
     const prev = document.activeElement
     ref.current?.querySelector('input,select,textarea,button')?.focus()
-    const k = e => e.key === 'Escape' && onClose()
+    const k = e => e.key === 'Escape' && closeRef.current()
     addEventListener('keydown', k)
     document.body.style.overflow = 'hidden'
     return () => { removeEventListener('keydown', k); document.body.style.overflow = ''; prev?.focus?.() }
-  }, [onClose])
+  }, [])
   return (
     <div className="modal-bg" onMouseDown={e => e.target === e.currentTarget && onClose()}>
       <div className={'modal' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-label={title} ref={ref}>

@@ -71,7 +71,7 @@ export default function Videos() {
         })}
       </div>
 
-      {open && <Studio job={open} onClose={() => setParams({})} onChange={load} move={move} />}
+      {open && <Studio job={open} onClose={() => setParams({}, { replace: true })} onChange={load} move={move} />}
       {creating && <NewJob onClose={() => setCreating(false)} onCreated={id => { setCreating(false); load().then(() => setParams({ open: id })) }} />}
     </>
   )
@@ -90,8 +90,10 @@ function Studio({ job, onClose, onChange, move }) {
   const idx = PIPELINE.indexOf(job.status)
 
   useEffect(() => {
-    if (!job.video_path) return setVideoUrl(null)
-    supabase.storage.from('media').createSignedUrl(job.video_path, 3600).then(({ data }) => setVideoUrl(data?.signedUrl))
+    let live = true
+    setVideoUrl(null)
+    if (job.video_path) supabase.storage.from('media').createSignedUrl(job.video_path, 3600).then(({ data }) => { if (live) setVideoUrl(data?.signedUrl) })
+    return () => { live = false }
   }, [job.video_path])
 
   async function save(extra = {}) {
@@ -107,11 +109,13 @@ function Studio({ job, onClose, onChange, move }) {
     if (f.size > 50 * 1024 * 1024) return toast('الحد الأقصى 50 ميغابايت', 'err')
     setUp(1)
     const ext = (f.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '')
-    const path = `videos/${job.id}.${ext}`
+    const path = `videos/${job.id}-${Date.now()}.${ext}` // new name each time, so a replaced video is never served from the old URL
+    const old = job.video_path
     const { error } = await supabase.storage.from('media').upload(path, f, { upsert: true, contentType: f.type })
     setUp(0)
     if (error) return toast(error.message, 'err')
     await save({ video_path: path, status: job.status === 'generating' || job.status === 'scripting' || job.status === 'requested' ? 'review' : job.status })
+    if (old && old !== path) supabase.storage.from('media').remove([old])
   }
   async function del() {
     if (!confirm('حذف هذا الفيديو من خط الإنتاج؟')) return

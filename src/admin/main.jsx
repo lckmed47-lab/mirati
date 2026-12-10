@@ -21,7 +21,7 @@ import './admin.css'
 function AuthProvider({ children }) {
   const [session, setSession] = useState(undefined)
   const [profile, setProfile] = useState(null)
-  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileFor, setProfileFor] = useState(null) // user id whose profile has been fetched
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -31,13 +31,13 @@ function AuthProvider({ children }) {
 
   useEffect(() => {
     let live = true
-    if (!session?.user) { setProfile(null); return }
-    setProfileLoading(true)
+    if (!session?.user) { setProfile(null); setProfileFor(null); return }
     supabase.from('profiles').select('id, full_name, role, created_at').eq('id', session.user.id).maybeSingle()
-      .then(({ data }) => { if (live) { setProfile(data); setProfileLoading(false) } })
+      .then(({ data }) => { if (live) { setProfile(data); setProfileFor(session.user.id) } })
     return () => { live = false }
   }, [session?.user?.id])
 
+  const profileLoading = !!session?.user && profileFor !== session.user.id
   const value = { session, profile, profileLoading, isAdmin: profile?.role === 'admin', signOut: () => supabase.auth.signOut() }
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>
 }
@@ -101,7 +101,7 @@ function Shell({ children }) {
 
 function Gate() {
   const { session, profile, profileLoading, signOut } = useAuth()
-  if (session === undefined || (session && profileLoading && !profile)) return <div className="boot"><div className="boot-logo"><img src="../favicon.svg" alt="" width="64" height="64" /></div></div>
+  if (session === undefined || (session && profileLoading)) return <div className="boot"><div className="boot-logo"><img src="../favicon.svg" alt="" width="64" height="64" /></div></div>
   if (!session) return <Login />
   if (profile?.role === 'parent') return <ParentApp />
   if (!profile || !['admin', 'therapist'].includes(profile.role)) {

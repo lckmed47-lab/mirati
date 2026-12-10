@@ -66,12 +66,18 @@ export default function ChildDetail() {
     const files = [...e.target.files]; e.target.value = ''
     if (!files.length) return
     setUploading(true)
-    for (const file of files) {
-      const blob = await compress(file)
-      const { error } = await supabase.storage.from('media').upload(`children/${k.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`, blob, { contentType: 'image/webp' })
-      if (error) toast(error.message, 'err')
-    }
-    setUploading(false); toast('تم رفع الصور'); loadPhotos()
+    let ok = 0
+    try {
+      for (const file of files) {
+        try {
+          const blob = await compress(file)
+          if (!blob) throw new Error('bad image')
+          const { error } = await supabase.storage.from('media').upload(`children/${k.id}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`, blob, { contentType: 'image/webp' })
+          if (error) toast(error.message, 'err'); else ok++
+        } catch { toast(`تعذّرت قراءة الصورة ${file.name} (جرّب JPG أو PNG)`, 'err') }
+      }
+    } finally { setUploading(false) }
+    if (ok) { toast('تم رفع الصور'); loadPhotos() }
   }
   async function removePhoto(p) {
     if (!confirm('حذف هذه الصورة؟')) return

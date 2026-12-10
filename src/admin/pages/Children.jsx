@@ -75,6 +75,7 @@ export function ChildForm({ child, onClose, onSaved }) {
 
   async function save(e) {
     e?.preventDefault()
+    if (busy) return
     const er = {}
     if (f.full_name.trim().length < 2) er.full_name = 'الاسم مطلوب'
     if (f.birth_date && new Date(f.birth_date) > new Date()) er.birth_date = 'تاريخ في المستقبل'

@@ -254,7 +254,7 @@ let SKILLS = []
     if (sk?.length) {
       SKILLS = sk
       const track = $('#marquee')
-      const items = sk.map(s => `<span>${s.emoji} ${s.title}</span>`).join('')
+      const items = sk.map(s => `<span>${h(s.emoji)} ${h(s.title)}</span>`).join('')
       track.innerHTML = items + items
       renderRecs()
     }
@@ -302,9 +302,12 @@ function renderRecs() {
     .slice(0, 4)
   $('#recs').innerHTML = picks.map(s => {
     const a = AXES[s.axis - 1]
-    return `<li style="--c:${a.color}"><span class="em">${s.emoji}</span><div><h4>${s.title}</h4><p>${a.title} · ${(s.description || '').slice(0, 70)}…</p></div><span class="match">${Math.round(ratio[s.axis] * 100)}%</span></li>`
+    return `<li style="--c:${a.color}"><span class="em">${h(s.emoji)}</span><div><h4>${h(s.title)}</h4><p>${a.title} · ${h((s.description || '').slice(0, 70))}…</p></div><span class="match">${Math.round(ratio[s.axis] * 100)}%</span></li>`
   }).join('')
 }
+
+// escape text that comes from the database before putting it in innerHTML
+function h(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]) }
 
 /* ───────── join form → Supabase leads ───────── */
 ;(() => {

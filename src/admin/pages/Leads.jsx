@@ -30,8 +30,8 @@ export default function Leads() {
   }
   function csv() {
     const head = ['الاسم', 'النوع', 'البريد', 'الهاتف', 'الولاية', 'الرسالة', 'الحالة', 'التاريخ']
-    const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const body = list.map(l => [l.full_name, KIND[l.kind][0], l.email, l.phone, l.wilaya, l.message, ST[l.status][0], l.created_at.slice(0, 10)].map(esc).join(','))
+    const esc = v => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"` } // no spreadsheet formulas
+    const body = list.map(l => [l.full_name, (KIND[l.kind] || ['—', '•'])[0], l.email, l.phone, l.wilaya, l.message, (ST[l.status] || ['—', '#999'])[0], l.created_at.slice(0, 10)].map(esc).join(','))
     const url = URL.createObjectURL(new Blob(['﻿' + [head.join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' }))
     Object.assign(document.createElement('a'), { href: url, download: 'mirati-leads.csv' }).click()
     URL.revokeObjectURL(url)
@@ -53,9 +53,9 @@ export default function Leads() {
       {!rows ? <Skel h={300} r={22} /> : !list.length ? <Empty icon="inbox" title="لا طلبات هنا" text="شارك رابط صفحة الهبوط لجمع طلبات الأولياء والمختصين." /> : (
         <div className="lead-list">{list.map((l, i) => (
           <article key={l.id} className={'lead' + (l.status === 'new' ? ' is-new' : '')} style={{ animationDelay: `${i * 30}ms` }}>
-            <Avatar name={l.full_name} color={ST[l.status][1]} size={46} />
+            <Avatar name={l.full_name} color={(ST[l.status] || ['—', '#999'])[1]} size={46} />
             <div className="lead-main">
-              <div className="lead-h"><b>{l.full_name}</b><span className="kind">{KIND[l.kind][1]} {KIND[l.kind][0]}</span>{l.is_demo && <span className="kind">تجريبي</span>}<small>{ago(l.created_at)}</small></div>
+              <div className="lead-h"><b>{l.full_name}</b><span className="kind">{(KIND[l.kind] || ['—', '•'])[1]} {(KIND[l.kind] || ['—', '•'])[0]}</span>{l.is_demo && <span className="kind">تجريبي</span>}<small>{ago(l.created_at)}</small></div>
               <div className="lead-c">
                 {l.email && <a href={`mailto:${l.email}`} dir="ltr">✉ {l.email}</a>}
                 {l.phone && <a href={`tel:${l.phone.replace(/\s/g, '')}`} dir="ltr">☎ {l.phone}</a>}
@@ -64,7 +64,7 @@ export default function Leads() {
               {l.message && <p>{l.message}</p>}
             </div>
             <div className="lead-act">
-              <select value={l.status} onChange={e => setStatus(l, e.target.value)} aria-label="الحالة" style={{ '--c': ST[l.status][1] }}>
+              <select value={l.status} onChange={e => setStatus(l, e.target.value)} aria-label="الحالة" style={{ '--c': (ST[l.status] || ['—', '#999'])[1] }}>
                 {Object.entries(ST).map(([k, [lab]]) => <option key={k} value={k}>{lab}</option>)}
               </select>
               {isAdmin && <button className="icon-btn" onClick={() => del(l)} aria-label="حذف الطلب"><Icon name="trash" size={16} /></button>}

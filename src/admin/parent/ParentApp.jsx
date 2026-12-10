@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../ctx.js'
@@ -18,7 +18,9 @@ const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '
 const today = () => dayKey(new Date())
 
 function useFamily() {
-  const [state, setState] = useState({ loading: true, kids: [], videos: [], logs: [], assessments: [] })
+  const [state, setState] = useState({ loading: true, error: false, kids: [], videos: [], logs: [], assessments: [] })
+  const live = useRef(true)
+  useEffect(() => () => { live.current = false }, [])
   const load = async () => {
     const [k, v, l, a] = await Promise.all([
       supabase.from('children').select('id, full_name, color, birth_date').order('created_at'),
@@ -26,7 +28,9 @@ function useFamily() {
       supabase.from('watch_logs').select('id, video_id, child_id, watched_on, response, imitated, note, created_at').order('created_at', { ascending: false }).limit(200),
       supabase.from('assessments').select('child_id, assessed_at, total').order('assessed_at'),
     ])
-    setState({ loading: false, kids: k.data || [], videos: v.data || [], logs: l.data || [], assessments: a.data || [] })
+    if (!live.current) return
+    const error = [k, v, l, a].some(r => r.error)
+    setState({ loading: false, error, kids: k.data || [], videos: v.data || [], logs: l.data || [], assessments: a.data || [] })
   }
   useEffect(() => { load() }, [])
   return { ...state, reload: load }
@@ -39,6 +43,7 @@ export default function ParentApp() {
   useEffect(() => { if (kid) localStorage.setItem('mirati-kid', kid.id) }, [kid?.id])
 
   if (fam.loading) return <div className="pa"><div className="pa-wrap"><Skel h={180} r={28} /><Skel h={120} r={24} /><Skel h={120} r={24} /></div></div>
+  if (fam.error) return <LoadError retry={() => { fam.reload() }} />
   if (!kid) return <NoChild />
 
   const ctx = { ...fam, kid, setKidId }
@@ -48,7 +53,7 @@ export default function ParentApp() {
         <Route path="/" element={<Home {...ctx} />} />
         <Route path="/progress" element={<Progress {...ctx} />} />
         <Route path="/journal" element={<Journal {...ctx} />} />
-        <Route path="/watch/:id" element={<Watch {...ctx} />} />
+        <Route path="/watch/:id" element={<WatchRoute {...ctx} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <nav className="pa-tabs" aria-label="القائمة">
@@ -142,6 +147,9 @@ function Home(p) {
   )
 }
 
+// a new key per video resets the player, the signed URL and the answer form
+function WatchRoute(p) { const { id } = useParams(); return <Watch key={id} {...p} /> }
+
 function Watch({ videos, kid, reload }) {
   const { id } = useParams()
   const nav = useNavigate()
@@ -152,7 +160,9 @@ function Watch({ videos, kid, reload }) {
   const [f, setF] = useState({ response: 0, imitated: null, note: '' })
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    if (v?.video_path) supabase.storage.from('media').createSignedUrl(v.video_path, 3600).then(({ data }) => setUrl(data?.signedUrl))
+    let on = true
+    if (v?.video_path) supabase.storage.from('media').createSignedUrl(v.video_path, 3600).then(({ data }) => { if (on) setUrl(data?.signedUrl) })
+    return () => { on = false }
   }, [v?.video_path])
   if (!v) return <Navigate to="/" replace />
 
@@ -242,6 +252,13 @@ function Journal(p) {
         )}
       </main>
     </>
+  )
+}
+
+function LoadError({ retry }) {
+  return (
+    <div className="wait"><div className="wait-card"><div className="wait-ic">📡</div><h1>تعذّر الاتصال</h1>
+      <p>تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.</p><button className="btn" onClick={retry}>إعادة المحاولة</button></div></div>
   )
 }
 

@@ -5,6 +5,8 @@ import { AXES, ITEMS, scoreAnswers, MAX_TOTAL } from '../../lib/atec.js'
 import { Icon, Skel, Avatar, useToast } from '../ui.jsx'
 import { Radar } from '../charts.jsx'
 
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
 export default function AssessmentForm() {
   const { id } = useParams()
   const nav = useNavigate()
@@ -13,7 +15,7 @@ export default function AssessmentForm() {
   const [lastAns, setLastAns] = useState(null)
   const [ans, setAns] = useState(() => Array(77).fill(null))
   const [step, setStep] = useState(0)
-  const [meta, setMeta] = useState({ assessed_at: new Date().toISOString().slice(0, 10), rater: 'joint', note: '' })
+  const [meta, setMeta] = useState({ assessed_at: ymd(new Date()), rater: 'joint', note: '' })
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -102,7 +104,7 @@ export default function AssessmentForm() {
             <div className="total-box"><small>الدرجة الكلية</small><b>{scores.total}</b><small>من {MAX_TOTAL}</small></div>
             <Radar series={[{ label: 'الآن', color: axis.color, scores }]} size={230} />
             <ul className="side-scores">{AXES.map(a => <li key={a.n} style={{ '--c': a.color }}><span>{a.title}</span><b>{scores[a.key]}<small>/{a.max}</small></b></li>)}</ul>
-            <label className="fld"><span>تاريخ التقييم</span><input type="date" dir="ltr" value={meta.assessed_at} max={new Date().toISOString().slice(0, 10)} onChange={e => setMeta({ ...meta, assessed_at: e.target.value })} /></label>
+            <label className="fld"><span>تاريخ التقييم</span><input type="date" dir="ltr" value={meta.assessed_at} max={ymd(new Date())} onChange={e => setMeta({ ...meta, assessed_at: e.target.value })} /></label>
             <label className="fld"><span>المقيِّم</span><select value={meta.rater} onChange={e => setMeta({ ...meta, rater: e.target.value })}><option value="joint">مشترك (وليّ الأمر + المعالج)</option><option value="therapist">المعالج</option><option value="parent">وليّ الأمر</option></select></label>
             <label className="fld"><span>ملاحظة</span><textarea rows={2} maxLength={1000} value={meta.note} onChange={e => setMeta({ ...meta, note: e.target.value })} /></label>
             <button className="btn block" onClick={save} disabled={busy}>{busy ? <span className="spinner" /> : 'حفظ التقييم'}</button>
