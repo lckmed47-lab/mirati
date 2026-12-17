@@ -30,6 +30,14 @@ export default function Login() {
   async function submit(e) {
     e.preventDefault(); setErr(''); setInfo('')
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return setErr('صيغة البريد الإلكتروني غير صحيحة.')
+    if (mode === 'reset') {
+      // e-mail a one-time link; it opens the app on a «new password» screen
+      setBusy(true)
+      const { error } = await supabase.auth.resetPasswordForEmail(f.email.trim(), { redirectTo: 'https://mirati.surge.sh/app/' })
+      setBusy(false)
+      if (error) return setErr(/rate limit|security purposes/i.test(error.message) ? 'أُرسلت رسالة قبل قليل. افتح بريدك (وSpam)، أو انتظر ساعة ثم أعد المحاولة.' : error.message)
+      return setInfo('أرسلنا رابطاً إلى بريدك. افتحه على هذا الجهاز، ثم اختر كلمة مرور جديدة.')
+    }
     if (f.password.length < 8) return setErr('كلمة المرور يجب أن تحتوي 8 أحرف على الأقل.')
     if (mode === 'up' && f.name.trim().length < 2) return setErr('اكتب اسمك الكامل.')
     setBusy(true)
@@ -71,7 +79,7 @@ export default function Login() {
       </div>
       <form className="login-form" onSubmit={submit} noValidate method="post" action="#">
         <a href={SITE} className="back-link">← العودة للموقع</a>
-        <h1>{mode === 'in' ? 'مرحباً بعودتك' : 'إنشاء حساب للفريق'}</h1>
+        <h1>{mode === 'in' ? 'مرحباً بعودتك' : mode === 'reset' ? 'استعادة كلمة المرور' : 'إنشاء حساب للفريق'}</h1>
         <p className="muted">{mode === 'in' ? 'سجّل الدخول لمتابعة أطفالك.' : 'للأولياء والمعالجين. بعد التسجيل، يفعّل الفريق حسابك ويربطه بملف طفلك.'}</p>
         <div className="seg" role="tablist">
           <button type="button" role="tab" aria-selected={mode === 'in'} onClick={() => setMode('in')}>دخول</button>
@@ -89,11 +97,40 @@ export default function Login() {
         )}
         {mode === 'up' && <label className="fld"><span>الاسم الكامل</span><input name="name" value={f.name} onChange={set('name')} autoComplete="name" maxLength={120} /></label>}
         <label className="fld"><span>البريد الإلكتروني</span><input id="email" name="email" type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} dir="ltr" value={f.email} onChange={set('email')} autoComplete="username" /></label>
-        <label className="fld"><span>كلمة المرور</span><input ref={pwRef} id="password" name="password" type="password" dir="ltr" value={f.password} onChange={set('password')} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>
+        {mode !== 'reset' && <label className="fld"><span>كلمة المرور</span><input ref={pwRef} id="password" name="password" type="password" dir="ltr" value={f.password} onChange={set('password')} autoComplete={mode === 'in' ? 'current-password' : 'new-password'} /></label>}
+        {mode === 'in' && <button type="button" className="forgot" onClick={() => { setMode('reset'); setErr(''); setInfo('') }}>نسيت كلمة المرور؟</button>}
+        {mode === 'reset' && <button type="button" className="forgot" onClick={() => { setMode('in'); setErr(''); setInfo('') }}>← العودة لتسجيل الدخول</button>}
         {err && <p className="form-err" role="alert">{err}</p>}
         {info && <p className="form-info" role="status">{info}</p>}
-        <button type="submit" className="btn lg block" disabled={busy}>{busy ? <span className="spinner" /> : mode === 'in' ? 'دخول' : 'إنشاء الحساب'}</button>
+        <button type="submit" className="btn lg block" disabled={busy}>{busy ? <span className="spinner" /> : mode === 'in' ? 'دخول' : mode === 'reset' ? 'أرسل رابط إعادة التعيين' : 'إنشاء الحساب'}</button>
       </form>
     </div>
+  )
+}
+
+/* Shown after the reset link from the e-mail: the user is signed in for this one purpose. */
+export function NewPassword({ onDone }) {
+  const [p1, setP1] = useState(''), [p2, setP2] = useState('')
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false)
+  async function save(e) {
+    e.preventDefault(); setErr('')
+    if (p1.length < 8) return setErr('كلمة المرور يجب أن تحتوي 8 أحرف على الأقل.')
+    if (p1 !== p2) return setErr('كلمتا المرور غير متطابقتين.')
+    setBusy(true)
+    const { data, error } = await supabase.auth.updateUser({ password: p1 })
+    setBusy(false)
+    if (error) return setErr(error.message)
+    if (data.user?.email) rememberAccount(data.user.email.toLowerCase(), data.user.user_metadata?.full_name)
+    onDone()
+  }
+  return (
+    <div className="wait"><form className="wait-card login-form" onSubmit={save} noValidate>
+      <div className="wait-ic">🔑</div><h1>كلمة مرور جديدة</h1>
+      <p className="muted">اختر كلمة مرور جديدة لحسابك (8 أحرف على الأقل). سيعرض عليك الهاتف حفظها.</p>
+      <label className="fld"><span>كلمة المرور الجديدة</span><input type="password" dir="ltr" autoComplete="new-password" value={p1} onChange={e => setP1(e.target.value)} /></label>
+      <label className="fld"><span>أعد كتابتها</span><input type="password" dir="ltr" autoComplete="new-password" value={p2} onChange={e => setP2(e.target.value)} /></label>
+      {err && <p className="form-err" role="alert">{err}</p>}
+      <button type="submit" className="btn lg block" disabled={busy}>{busy ? <span className="spinner" /> : 'حفظ والدخول'}</button>
+    </form></div>
   )
 }

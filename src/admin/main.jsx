@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { Icon, ToastProvider, Avatar, useToast } from './ui.jsx'
-import Login from './pages/Login.jsx'
+import Login, { NewPassword } from './pages/Login.jsx'
 import Overview from './pages/Overview.jsx'
 import Children from './pages/Children.jsx'
 import ChildDetail from './pages/ChildDetail.jsx'
@@ -120,8 +120,11 @@ function Shell({ children }) {
 
 function Gate() {
   const { session, profile, profileLoading, signOut } = useAuth()
+  const [recovery, setRecovery] = useState(() => sessionStorage.getItem('mirati-recovery') === '1')
+  useEffect(() => { const { data } = supabase.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') setRecovery(true) }); return () => data.subscription.unsubscribe() }, [])
   if (session === undefined || (session && profileLoading)) return <div className="boot"><div className="boot-logo"><img src="../logo.png" alt="" width="64" height="64" /></div></div>
   if (!session) return <Login />
+  if (recovery) return <NewPassword onDone={() => { sessionStorage.removeItem('mirati-recovery'); setRecovery(false) }} />
   if (profile?.role === 'parent') return <ParentApp />
   if (!profile || !['admin', 'therapist'].includes(profile.role)) {
     return (
@@ -175,6 +178,8 @@ class Boundary extends Component {
 // An e-mail confirmation link lands here with the session (or an error) in the URL hash.
 // Let Supabase read it before the hash router touches the hash.
 const authHash = /access_token=|error_description=/.test(location.hash)
+// a password-reset link: after signing in, ask for the new password first
+if (/type=recovery/.test(location.hash)) sessionStorage.setItem('mirati-recovery', '1')
 if (/error_description=/.test(location.hash)) {
   const msg = new URLSearchParams(location.hash.slice(1)).get('error_description')
   sessionStorage.setItem('mirati-auth-error', msg || 'link error')

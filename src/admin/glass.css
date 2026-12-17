@@ -352,3 +352,7 @@ body::after { display: none; }
   .page > *, .pa-wrap > *, .kpis > *, .grid-2 > *, .grid-3 > *, .kid-grid > *, .skill-grid > *, .lead-list > *, .vid-list > *, .pa-stats > * { animation-duration: .45s; }
   .kid-grid > :nth-child(n+5), .skill-grid > :nth-child(n+5), .lead-list > :nth-child(n+5), .vid-list > :nth-child(n+5) { animation: none; }
 }
+
+.forgot { justify-self: start; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--brand); font-weight: 600; cursor: pointer; }
+.wait-card.login-form { display: grid; gap: 14px; text-align: start; max-width: 420px; }
+.wait-card.login-form .wait-ic, .wait-card.login-form h1 { text-align: center; }
