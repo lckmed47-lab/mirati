@@ -69,11 +69,11 @@ function Shell({ children }) {
   const toast = useToast()
   useEffect(() => {
     const ch = supabase.channel('team-live')
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'parent_requests' }, ({ new: r }) => {
+      .on('postgres_changes', { event: 'INSERT', schema: 'mirati', table: 'parent_requests' }, ({ new: r }) => {
         toast(r.kind === 'video' ? '🎬 طلب فيديو جديد من وليّ أمر' : '💬 ملاحظة جديدة من وليّ أمر'); refresh()
         window.dispatchEvent(new Event('mirati:requests'))
       })
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'watch_logs' }, () => window.dispatchEvent(new Event('mirati:watch')))
+      .on('postgres_changes', { event: 'INSERT', schema: 'mirati', table: 'watch_logs' }, () => window.dispatchEvent(new Event('mirati:watch')))
       .subscribe()
     const vis = () => document.visibilityState === 'visible' && refresh()
     document.addEventListener('visibilitychange', vis)

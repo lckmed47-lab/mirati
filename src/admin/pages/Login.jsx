@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase.js'
+import { supabase, APP_ID } from '../../lib/supabase.js'
 import { SITE, isNative } from '../native.js'
 
 // Accounts that signed in on this device (e-mail and first name only — never the password:
@@ -49,7 +49,7 @@ export default function Login() {
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: f.email, password: f.password,
-          options: { data: { full_name: f.name.trim() }, emailRedirectTo: isNative ? 'https://mirati.surge.sh/app/' : location.origin + location.pathname },
+          options: { data: { full_name: f.name.trim(), app: APP_ID }, emailRedirectTo: isNative ? 'https://mirati.surge.sh/app/' : location.origin + location.pathname },
         })
         if (error) throw error
         // Supabase answers an existing e-mail with a fake success and no identities

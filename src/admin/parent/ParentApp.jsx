@@ -53,8 +53,8 @@ function useFamily() {
     let t
     const soon = () => { clearTimeout(t); t = setTimeout(load, 400) }
     const ch = supabase.channel('family-live')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'video_jobs' }, soon)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'parent_requests' }, () => window.dispatchEvent(new Event('mirati:requests')))
+      .on('postgres_changes', { event: '*', schema: 'mirati', table: 'video_jobs' }, soon)
+      .on('postgres_changes', { event: '*', schema: 'mirati', table: 'parent_requests' }, () => window.dispatchEvent(new Event('mirati:requests')))
       .subscribe()
     // back to the app (iPhone keeps it asleep in the background): refresh, and every minute while open as a safety net
     const vis = () => { if (document.visibilityState === 'visible') soon() }
