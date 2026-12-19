@@ -6,6 +6,7 @@ import { Icon, Skel, Avatar, Badge, Empty, useToast, ageOf, fmtDate } from '../u
 import { Trend, Radar, AxisBars } from '../charts.jsx'
 import { ChildForm } from './Children.jsx'
 import { KidFace, SkillArt } from '../art.jsx'
+import { TeacchSection, ScheduleEditor } from './ChildTeacch.jsx'
 
 export default function ChildDetail() {
   const { id } = useParams()
@@ -20,18 +21,20 @@ export default function ChildDetail() {
   const [busySkill, setBusySkill] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [logs, setLogs] = useState([])
+  const [ta, setTa] = useState([])
   const fileRef = useRef()
 
   const load = async () => {
-    const [c, a, v, s, w] = await Promise.all([
+    const [c, a, v, s, w, t] = await Promise.all([
       supabase.from('children').select('*').eq('id', id).maybeSingle(),
       supabase.from('assessments').select('*').eq('child_id', id).order('assessed_at'),
       supabase.from('video_jobs').select('id, status, created_at, updated_at, skill:skills(id, title, emoji, axis)').eq('child_id', id).order('created_at', { ascending: false }),
       supabase.from('skills').select('*').order('id'),
       supabase.from('watch_logs').select('id, video_id, watched_on, response, imitated, note').eq('child_id', id).order('created_at', { ascending: false }).limit(60),
+      supabase.from('teacch_assessments').select('id, assessed_at, answers, pass, emerging').eq('child_id', id).order('assessed_at'),
     ])
     if (!c.data) { setK(false); return }
-    setK(c.data); setAs(a.data || []); setVids(v.data || []); setSkills(s.data || []); setLogs(w.data || [])
+    setK(c.data); setAs(a.data || []); setVids(v.data || []); setSkills(s.data || []); setLogs(w.data || []); setTa(t.data || [])
     loadPhotos()
   }
   const loadPhotos = async () => {
@@ -54,7 +57,7 @@ export default function ChildDetail() {
   async function makeVideo(skill) {
     setBusySkill(skill.id)
     const { error } = await supabase.from('video_jobs').insert({
-      child_id: k.id, skill_id: skill.id, status: 'scripting', priority: skill.axis === top?.n ? 1 : 2,
+      child_id: k.id, skill_id: skill.id, status: 'scripting', priority: skill.axis === top?.n || skill.framework !== 'atec' ? 1 : 2,
       script: `فيديو «${skill.title}» بطولة ${k.full_name}. ${skill.description || ''}`.slice(0, 4000),
       scenes: draftScenes(k.full_name, skill),
     })
@@ -111,6 +114,7 @@ export default function ChildDetail() {
         </div>
         <div className="ch-actions">
           <Link className="btn" to={`/children/${k.id}/assess`}><Icon name="clip" />تقييم ATEC</Link>
+          <Link className="btn ghost" to={`/children/${k.id}/teacch`}>🧩 ملف تيتش</Link>
           <button className="btn ghost" onClick={() => setEdit(true)}><Icon name="edit" />تعديل</button>
           <button className="icon-btn danger" onClick={delChild} aria-label="حذف الملف" title="حذف الملف"><Icon name="trash" /></button>
         </div>
@@ -163,6 +167,9 @@ export default function ChildDetail() {
           </section>
         </>
       )}
+
+      <TeacchSection k={k} ta={ta} skills={skills} vids={vids} makeVideo={makeVideo} busySkill={busySkill} />
+      <ScheduleEditor k={k} skills={skills} />
 
       <section className="grid-2">
         <div className="card">

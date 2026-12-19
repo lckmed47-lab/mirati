@@ -92,3 +92,21 @@
 .msg-kind button[aria-checked='true'] { border-color: var(--k); background: color-mix(in srgb, var(--k) 14%, rgba(255, 255, 255, .7)); }
 .msg-reply { background: #e7f8f1 !important; color: #0f6e48; }
 .pa-tabs a { min-width: 72px; padding: 6px 6px; }
+
+/* TEACCH visual schedule */
+.sched { display: grid; gap: 14px; }
+.sched-h { display: flex; justify-content: space-between; align-items: center; } .sched-h span { font: 800 .95rem var(--display); color: var(--k); }
+.sched-now { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.sn-card { display: grid; justify-items: center; gap: 8px; padding: 16px 10px; border-radius: 24px; text-align: center;
+  background: color-mix(in srgb, var(--k) 12%, rgba(255, 255, 255, .7)); border: 2px solid color-mix(in srgb, var(--k) 45%, transparent); animation: rise .5s var(--ease); }
+.sn-card small, .sn-next small { font-weight: 800; color: var(--k); letter-spacing: .02em; }
+.sn-card b { font: 900 1.3rem var(--display); }
+.sn-card.pop { animation: pop .6s var(--ease); }
+.sn-vid { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 0; background: var(--k); color: #fff; font-weight: 700; cursor: pointer; }
+.sn-next { display: grid; justify-items: center; gap: 4px; width: 92px; padding: 10px 6px; border-radius: 18px; background: rgba(255, 255, 255, .55); text-align: center; font-size: .8rem; font-weight: 600; opacity: .9; }
+.sched-strip { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow-x: auto; }
+.sched-strip li { position: relative; flex-shrink: 0; padding: 3px; border-radius: 14px; border: 2px solid transparent; }
+.sched-strip li.cur { border-color: var(--k); }
+.sched-strip li.done { opacity: .45; }
+.sched-strip li i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 900; color: #0f7a50; font-size: 1.3rem; }
+.sched-done { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 10px; } .sched-done span { font-size: 3rem; animation: bob 2s ease-in-out infinite; }

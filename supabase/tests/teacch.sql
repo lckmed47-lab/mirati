@@ -1,0 +1,4 @@
+-- Hub project, schema mirati. Expected:
+-- RESULT profile_d1={"d": 1, "pass": 0, "emerging": 6} parent_sees_schedules=1 parent_sees_teacch=1 parent_insert=0 parent_update=0
+-- (staff saves a TEACCH profile and two schedules; the parent sees only their child's, and cannot write)
+-- see the conversation log for the full block; it always ends with RAISE so nothing is kept.

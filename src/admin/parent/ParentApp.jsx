@@ -7,6 +7,7 @@ import { Trend } from '../charts.jsx'
 import { Player } from '../pages/Videos.jsx'
 import IosInstall from '../IosInstall.jsx'
 import Messages from './Messages.jsx'
+import Schedule from './Schedule.jsx'
 import './parent.css'
 import { KidFace, SkillArt, skillKey } from '../art.jsx'
 import { hasCartoon, CARTOON_SECONDS } from '../cartoon.jsx'
@@ -21,19 +22,20 @@ const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '
 const today = () => dayKey(new Date())
 
 function useFamily() {
-  const [state, setState] = useState({ loading: true, error: false, kids: [], videos: [], logs: [], assessments: [] })
+  const [state, setState] = useState({ loading: true, error: false, kids: [], videos: [], logs: [], assessments: [], schedules: [] })
   const live = useRef(true)
   useEffect(() => () => { live.current = false }, [])
   const load = async () => {
-    const [k, v, l, a] = await Promise.all([
+    const [k, v, l, a, sc] = await Promise.all([
       supabase.from('children').select('id, full_name, color, gender, birth_date').order('created_at'),
       supabase.from('video_jobs').select('id, child_id, scenes, video_path, views, updated_at, skill:skills(id, title, emoji, axis, duration_sec, description)').order('updated_at', { ascending: false }),
       supabase.from('watch_logs').select('id, video_id, child_id, watched_on, response, imitated, note, created_at').order('created_at', { ascending: false }).limit(200),
       supabase.from('assessments').select('child_id, assessed_at, total').order('assessed_at'),
+      supabase.from('schedules').select('child_id, title, items, updated_at'),
     ])
     if (!live.current) return
     const error = [k, v, l, a].some(r => r.error)
-    setState({ loading: false, error, kids: k.data || [], videos: v.data || [], logs: l.data || [], assessments: a.data || [] })
+    setState({ loading: false, error, kids: k.data || [], videos: v.data || [], logs: l.data || [], assessments: a.data || [], schedules: sc.data || [] })
   }
   useEffect(() => { load() }, [])
 
@@ -54,6 +56,7 @@ function useFamily() {
     const soon = () => { clearTimeout(t); t = setTimeout(load, 400) }
     const ch = supabase.channel('family-live')
       .on('postgres_changes', { event: '*', schema: 'mirati', table: 'video_jobs' }, soon)
+      .on('postgres_changes', { event: '*', schema: 'mirati', table: 'schedules' }, soon)
       .on('postgres_changes', { event: '*', schema: 'mirati', table: 'parent_requests' }, () => window.dispatchEvent(new Event('mirati:requests')))
       .subscribe()
     // back to the app (iPhone keeps it asleep in the background): refresh, and every minute while open as a safety net
@@ -147,6 +150,7 @@ function Home(p) {
     <>
       <Header {...p} />
       <main className="pa-wrap">
+        <Schedule kid={kid} schedule={p.schedules.find(x => x.child_id === kid.id)} videos={videos} />
         <section className="pa-card today">
           <div className="today-h">
             <div><h2>مهمة اليوم</h2><p>شاهدا معاً كل فيديو مرة واحدة على الأقل.</p></div>

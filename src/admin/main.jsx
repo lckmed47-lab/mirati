@@ -9,6 +9,7 @@ import Overview from './pages/Overview.jsx'
 import Children from './pages/Children.jsx'
 import ChildDetail from './pages/ChildDetail.jsx'
 import AssessmentForm from './pages/AssessmentForm.jsx'
+import TeacchForm from './pages/TeacchForm.jsx'
 import Videos from './pages/Videos.jsx'
 import Skills from './pages/Skills.jsx'
 import Leads from './pages/Leads.jsx'
@@ -145,6 +146,7 @@ function Gate() {
         <Route path="/children" element={<Children />} />
         <Route path="/children/:id" element={<ChildDetail />} />
         <Route path="/children/:id/assess" element={<AssessmentForm />} />
+        <Route path="/children/:id/teacch" element={<TeacchForm />} />
         <Route path="/videos" element={<Videos />} />
         <Route path="/skills" element={<Skills />} />
         <Route path="/requests" element={<Requests />} />
