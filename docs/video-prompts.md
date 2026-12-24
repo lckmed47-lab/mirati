@@ -148,3 +148,23 @@ A board with two cards: on the right "first" = washing hands picture, on the lef
 ```
 At a table, a bowl of large colorful wooden beads and a thick lace. The child holds the lace in one hand and a bead in the other, threads beads one by one slowly (close-up on the hands), lifts the finished string to show it and smiles.
 ```
+
+---
+
+## Higgsfield — طريقة العمل المقترحة
+
+1. **ثبات وجه الطفل:** إن كانت ميزة الشخصية (Character / Soul ID) متاحة في حسابك، درّبها على 5–10 صور واضحة للطفل من زوايا مختلفة، واستعملها في كل الفيديوهات. وإلا استعمل **Image-to-Video** وارفع صورة الطفل كإطار أول (Start frame).
+2. **النموذج:** Kling 2.6 (أو الأحدث المتاح) — الأفضل في حركة اليدين والوجه.
+3. **الإعدادات:** 9:16 · المدة 5 ثوانٍ للمشهد القصير و10 ثوانٍ للمشهد الطويل · حركة الكاميرا: ثابتة (Static) أو بطيئة جداً — تجنّب قوالب الحركة السريعة.
+4. **مشهد واحد = توليد واحد.** ولّد Scene 1 ثم 2 ثم 3 منفصلة، واستعمل آخر إطار من المشهد كإطار أول للمشهد التالي إن أمكن، ثم اجمعها في CapCut أو أي محرّر.
+5. **البرومبت في Higgsfield يُفضَّل قصيراً:** استعمل «الأساس المختصر» أدناه + نص المشهد فقط.
+
+### الأساس المختصر (لـ Higgsfield)
+```
+The child from the reference, same face in every frame. Calm realistic home footage, soft daylight, tidy familiar room, steady eye-level camera, slow clear actions, the child succeeds and smiles. No text, no fast motion, no other children, natural hands.
+```
+
+### مثال جاهز للصق (أغسل يديّ — المشهد 2)
+```
+The child from the reference, same face in every frame. Calm realistic home footage, soft daylight, steady eye-level camera, slow clear actions. At the bathroom sink the child presses the soap and slowly rubs palms, backs of hands and between fingers with visible white foam, then smiles. No text, natural hands.
+```
